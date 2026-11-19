@@ -1,0 +1,11 @@
+{
+  "name": "orbita-identidade-visual",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node --check dist/src/app.js && node --check dist/src/components.js && node --check dist/src/config.js && node --check dist/src/data.js",
+    "test:ui": "node scripts/check-ui.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light;
+  --purple: #7025d9; --purple-secondary: #8b35f0; --purple-dark: #45158c; --purple-deep: #30105e;
+  --yellow: #ffd629; --yellow-shadow: #d8a909; --blue: #25b9f2; --green: #35c979;
+  --white: #fff; --background: #f7f4ff; --ink: #24134d; --muted: #6f6386;
+  --line: #e9e2f5; --lavender: #eee5ff; --pink: #ec7eb4; --orange: #ffad60;
+  --teal: #73d8cf; --sky: #bfeeff; --grass: #137e60; --grass-light: #52cb80;
+  --cream: #fff4cc; --pink-light: #ffe3ef; --blue-light: #e2f6ff;
+  --shadow-color: #24134d14; --overlay: #24134d99;
+  --font: 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --text-xs: .8125rem; --text-sm: .9375rem; --text-base: 1rem; --text-lg: 1.25rem;
+  --title: clamp(2rem, 4vw, 3.5rem); --display: clamp(3.2rem, 7vw, 6rem);
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4rem;
+  --radius-sm: 12px; --radius: 22px; --radius-lg: 32px; --radius-pill: 999px;
+  --shadow: 0 10px 35px var(--shadow-color); --shadow-card: 0 6px 0 var(--line);
+  --ease: cubic-bezier(.2,.7,.3,1); --duration: 220ms;
+}
