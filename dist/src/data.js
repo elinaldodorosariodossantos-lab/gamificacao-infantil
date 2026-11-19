@@ -7,11 +7,3 @@ export const games = [
   { id: 'ligue-pares', name: 'Ligue os Pares', description: 'Encontros divertidos para mentes curiosas.', category: 'Memória e lógica', color: 'teal', art: 'pairs', label: 'Descobertas em dobro', world: 'Vale dos Encontros' },
   { id: 'sequencia-maluca', name: 'Sequência Maluca', description: 'O que vem depois? Uma surpresa atrás da outra!', category: 'Memória e lógica', color: 'yellow', art: 'sequence', label: 'Siga a diversão', world: 'Planeta das Sequências' },
 ];
-// Cenário visual fixo: não representa atividade ou conquista de uma criança.
-export const demoJourney = [
-  { number: 1, name: 'Primeiras descobertas', state: 'done' },
-  { number: 2, name: 'Pequenas aventuras', state: 'done' },
-  { number: 3, name: 'Novos horizontes', state: 'current' },
-  { number: 4, name: 'Grandes ideias', state: 'locked' },
-  { number: 5, name: 'Universo de possibilidades', state: 'locked' },
-];

@@ -44,46 +44,53 @@ try {
   console.log('Chrome conectado.');
   await send('Runtime.enable'); await send('Page.enable');
   await send('Page.navigate', { url: origin });
-  for (let i = 0; i < 60; i++) { if (await evaluate('Boolean(document.querySelector(".welcome"))')) break; await new Promise(r => setTimeout(r, 100)); }
-  assert.equal(await evaluate('Boolean(document.querySelector(".welcome"))'), true);
-  await go('perfil');
-  await evaluate(`document.querySelector('#nickname').value='Lia';document.querySelector('[name="age"][value="6"]').checked=true;document.querySelector('#profile-form').requestSubmit()`);
-  await settle();
-  assert.match(await evaluate('document.querySelector("h1").textContent'), /Lia/);
-  await go('biblioteca');
+
+  for (let i = 0; i < 60; i++) { if (await evaluate('Boolean(document.querySelector(".library"))')) break; await new Promise(r => setTimeout(r, 100)); }
   assert.equal(await evaluate('document.querySelectorAll(".game-card").length'), 7);
-  await evaluate(`document.querySelector('[data-filter="Cores e formas"]').click()`);
-  assert.equal(await evaluate('document.querySelectorAll(".game-card").length'), 2);
-  await evaluate(`document.querySelector('[data-filter="Todos"]').click()`);
-  for (const game of ['fut-letras','corrida-numeros','caca-cores','mundo-formas','memoria-sons','ligue-pares','sequencia-maluca']) {
-    await go(`jogo/${game}`); assert.equal(await evaluate('Boolean(document.querySelector(".coming-soon"))'), true);
+  assert.equal(await evaluate('document.querySelectorAll("input,form,.profile-button,.desktop-nav,.mobile-nav").length'), 0);
+  const filters = {'Letras':1,'Números':1,'Cores e formas':2,'Memória e lógica':3,'Todos':7};
+  for (const [filter,count] of Object.entries(filters)) {
+    await evaluate(`[...document.querySelectorAll('[data-filter]')].find(e=>e.dataset.filter===${JSON.stringify(filter)}).click()`);
+    assert.equal(await evaluate('document.querySelectorAll(".game-card").length'), count);
   }
-  await go('evolucao'); await evaluate(`document.querySelector('[data-phase="3"]').click()`);
-  assert.equal(await evaluate('document.querySelector("dialog").open'), true);
-  await evaluate(`document.querySelector('[data-action="close-modal"]').click()`);
-  assert.equal(await evaluate('document.querySelector("dialog").open'), false);
-  await go('perfil');
-  await evaluate(`document.querySelector('#nickname').value='<img src=x onerror=alert(1)>';document.querySelector('#profile-form').requestSubmit()`);
+  for (const game of ['fut-letras','corrida-numeros','caca-cores','mundo-formas','memoria-sons','ligue-pares','sequencia-maluca']) {
+    await evaluate(`(()=>{const trigger=document.querySelector('[data-game="${game}"].card-link');trigger.focus();trigger.click()})()`);
+    assert.equal(await evaluate('document.querySelector("dialog").open'), true);
+    assert.equal(await evaluate('location.hash'), '#biblioteca');
+    await evaluate(`document.querySelector('[data-action="close-modal"]').click()`);
+    assert.equal(await evaluate('document.querySelector("dialog").open'), false);
+    await settle();
+    assert.equal(await evaluate('document.activeElement.classList.contains("card-link")'), true);
+  }
+  await evaluate(`document.querySelector('[data-game="fut-letras"]').click()`);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await settle();
-  assert.equal(await evaluate('Boolean(document.querySelector("h1 img"))'), false);
-  assert.match(await evaluate('document.querySelector("h1").textContent'), /<img/);
-  await go('perfil'); await evaluate(`document.querySelector('#nickname').value='Lia';document.querySelector('#profile-form').requestSubmit()`); await settle();
-  const widths = [360,390,768,1440];
-  for (const width of widths) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 760 });
-    for (const screen of ['apresentacao','perfil','inicio','biblioteca','evolucao','jogo/fut-letras']) {
-      await go(screen);
-      const sizes = await evaluate('({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth})');
-      assert.ok(sizes.scroll <= sizes.client + 1, `Transbordamento em ${screen} / ${width}px: ${JSON.stringify(sizes)}`);
-      if ((width === 1440 && screen === 'apresentacao') || (width === 390 && screen === 'inicio')) {
-        await evaluate('document.getAnimations().forEach(a=>a.finish())').catch(()=>{});
-        const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-        await writeFile(path.join(qa, `${screen}-${width}.png`), Buffer.from(screenshot.data, 'base64'));
-      }
+  assert.equal(await evaluate('document.querySelector("dialog").open'), false);
+  for (const legacy of ['apresentacao','perfil','inicio','evolucao','jogo/fut-letras']) {
+    await go(legacy);
+    assert.equal(await evaluate('location.hash'), '#biblioteca');
+    assert.equal(await evaluate('document.querySelectorAll(".game-card").length'),7);
+    assert.equal(await evaluate('document.querySelectorAll("input,form").length'),0);
+  }
+  for (const width of [360,390,768,1440]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<760});
+    await settle();
+    let sizes=await evaluate('({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth})');
+    assert.ok(sizes.scroll<=sizes.client+1,`Transbordamento da biblioteca: ${width}px`);
+    await evaluate(`document.querySelector('[data-game="fut-letras"]').click()`);
+    sizes=await evaluate('({scroll:document.querySelector("dialog").scrollWidth,client:document.querySelector("dialog").clientWidth})');
+    assert.ok(sizes.scroll<=sizes.client+1,`Transbordamento da prévia: ${width}px`);
+    await evaluate('document.querySelector("dialog").close()');
+    if(width===390 || width===1440) {
+      const screenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      await writeFile(path.join(qa,`biblioteca-unica-${width}.png`),Buffer.from(screenshot.data,'base64'));
     }
   }
-  assert.deepEqual(errors, []);
-  console.log('PASSOU: 5 telas, 7 prévias, perfil, filtros, modal, escape HTML e 24 verificações de layout (360–1440 px). Sem exceções JavaScript.');
+  assert.equal(await evaluate('localStorage.length+sessionStorage.length'),0);
+  assert.equal(await evaluate('document.cookie'), '');
+  assert.deepEqual(errors,[]);
+  console.log('PASSOU: biblioteca única, 5 filtros, 7 prévias, Escape e retorno de foco, rotas antigas, ausência de formulários e armazenamento, layout de 360 a 1440 px. Sem exceções JavaScript.');
 } finally {
   socket?.close(); browser.kill(); server.close();
 }
