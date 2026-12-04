@@ -42,7 +42,7 @@ const progress=new LevelProgression(storage);assert.ok(progress.canPlay(1));asse
 progress.complete(1);assert.ok(new LevelProgression(storage).canPlay(2));progress.complete(2);assert.ok(new LevelProgression(storage).canPlay(3));
 const corrupt=new LevelProgression({getItem:()=>'{"completedLevels":[2,3,"1"]}',setItem(){}});assert.equal(corrupt.canPlay(2),false);
 const unavailable=new LevelProgression({getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}});unavailable.complete(1);assert.ok(unavailable.canPlay(2));
-for(const level of [2,3]as const){const rounds=createRounds(level,()=>.6);assert.equal(new Set(rounds.map(round=>round.vowel)).size,level===2?3:5);for(let index=0;index<rounds.length;index++){const round=rounds[index];assert.equal(new Set(round.layout.map(target=>target.position.join())).size,5);if(index)assert.notDeepEqual(round.layout.map(target=>target.position),rounds[index-1].layout.map(target=>target.position));}}
+for(const level of [2,3]as const){const rounds=createRounds(level,()=>.6);assert.equal(new Set(rounds.map(round=>round.vowel)).size,level===2?3:5);for(let index=0;index<rounds.length;index++){const round=rounds[index];assert.equal(new Set(round.layout.map(target=>target.position.join())).size,level===2?4:5);if(index)assert.notDeepEqual(round.layout.map(target=>target.position),rounds[index-1].layout.map(target=>target.position));}}
 // The aiming plane must coincide with the visible targets, including the low I.
 for(const config of initialTargetLayout)assert.equal(config.position[2],TARGET_PLANE_Z);
 const targets=initialTargetLayout.map(config=>({config,root:new Group(),collider:new Sphere(new Vector3(...config.position),config.radius),feedback(){}}));
@@ -63,3 +63,11 @@ assert.equal(segmentSphere(new Vector3(5,8,-20),new Vector3(5,8,-30),new Sphere(
 assert.ok(frameCollision(new Vector3(6,3,-25),new Vector3(6,3,-29)));
 assert.equal(frameCollision(new Vector3(0,3,-25),new Vector3(0,3,-29)),null);
 console.log('PASSOU: trajetória, colisões, três tentativas com encerramento, reinício manual, bloqueio de chutes duplicados, níveis, estrelas e persistência.');
+
+// Counts, requested vowels, distinct slots and guaranteed relocation after every goal.
+for(const level of [1,2,3] as const)for(let seed=0;seed<200;seed++){
+ let state=seed;const rounds=createRounds(level,()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;});
+ for(let i=0;i<rounds.length;i++){const round=rounds[i],count=level===1?2:level===2?4:5;assert.equal(round.layout.length,count);assert.equal(new Set(round.layout.map(t=>t.vowel)).size,count);assert.ok(round.layout.some(t=>t.vowel===round.vowel));assert.equal(new Set(round.layout.map(t=>t.position.join())).size,count);if(i)for(const target of round.layout){const old=rounds[i-1].layout.find(t=>t.vowel===target.vowel);if(old)assert.notDeepEqual(target.position,old.position);}}
+}
+lowI.root.visible=false;assert.equal(firstTarget(lowI.collider.center,lowI.collider.center,[lowI]),null);lowI.root.visible=true;
+console.log('PASSOU: 600 sequencias, alvos 2/4/5, vogal solicitada garantida, letras reposicionadas e alvos ocultos sem colisao.');

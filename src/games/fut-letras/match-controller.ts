@@ -68,8 +68,8 @@ export class MatchController {
     this.options.ball.position.set(...penaltySetup.ball);this.options.ball.scale.setScalar(.72);this.options.ball.rotation.set(.15,.24,-.12);
     this.character.reset();this.keeper.reset();
     for(const target of this.options.targets.targets){
-      const config=this.game.round.layout.find(item=>item.vowel===target.config.vowel)!;
-      target.root.position.set(...config.position);target.collider.center.copy(target.root.position);target.feedback('idle');
+      const config=this.game.round.layout.find(item=>item.vowel===target.config.vowel);
+      target.root.visible=Boolean(config);target.feedback('idle');if(config){target.root.position.set(...config.position);target.collider.center.copy(target.root.position);}
     }
     this.options.layoutChanged?.();
   }

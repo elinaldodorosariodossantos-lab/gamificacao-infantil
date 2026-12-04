@@ -1,9 +1,10 @@
-import { BoxGeometry, CanvasTexture, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3 } from 'three';
+import {stadiumAdvertisingMaterial} from './advertising-material.js';
+import { BoxGeometry, CanvasTexture, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { box, mesh, rod, surface } from './primitives.js';
 import { advertising } from '../advertising.js';
 
 export interface StadiumModel { readonly root: Group; readonly flags: readonly Group[] }
-export function createStadium(): StadiumModel {
+export function createStadium(onAssetsReady:()=>void=()=>{}): StadiumModel {
   const root = new Group();root.name = 'stadium';
   const structure = surface('#516c8b'), pale = surface('#d6dfdf'), roof = surface('#594584'), edge = surface('#7860ae');
   const flags: Group[] = [];
@@ -68,15 +69,10 @@ export function createStadium(): StadiumModel {
     rod(flag, [0, -5, 0], [0, 2, 0], .055, pale);
     const cloth = box(flag, [2, .9, .045], [1, 1.4, 0], surface(sign < 0 ? '#a68bd3' : '#f2c65d'));cloth.name = 'flag-cloth';flags.push(flag);
   }
-  const adBacking=surface('#102b3d'),adImage=new MeshBasicMaterial({color:'#ffffff',toneMapped:false});
-  let adDisposed=false;adImage.addEventListener('dispose',()=>{adDisposed=true;});
-  const adTexture=new TextureLoader().load(advertising.imageUrl,texture=>{
-    if(adDisposed){texture.dispose();return;}texture.colorSpace=SRGBColorSpace;adImage.needsUpdate=true;
-  },undefined,()=>{adTexture.dispose();if(!adDisposed){adImage.map=null;adImage.color.set('#16384c');adImage.needsUpdate=true;}});
-  adTexture.colorSpace=SRGBColorSpace;adImage.map=adTexture;
+  const adBacking=surface('#102b3d'),adImages=advertising.images.map(url=>stadiumAdvertisingMaterial(url,onAssetsReady)),adGeometry=new PlaneGeometry(4.32,1.08);
   for(let i=0;i<12;i++){
     box(root,[4.4,1.1,.25],[-25.5+i*4.6,.7,-30.5],adBacking);
-    mesh(root,new PlaneGeometry(4.32,1.08),adImage,[-25.5+i*4.6,.7,-30.36],'advertising-image');
+    const board=mesh(root,adGeometry,adImages[i%adImages.length],[-25.5+i*4.6,.7,-30.36],'advertising-image');board.userData.logo=advertising.images[i%adImages.length];
   }
   const canvas = document.createElement('canvas');canvas.width = 1024;canvas.height = 128;
   const ctx = canvas.getContext('2d');

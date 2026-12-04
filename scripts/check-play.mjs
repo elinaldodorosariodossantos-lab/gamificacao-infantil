@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { withBrowser } from './browser-session.mjs';
 await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.__ready=[];window.__shots=[];window.__spoken=[];document.addEventListener('fut-scene-ready',e=>window.__ready.push(e.detail));document.addEventListener('fut-shot-event',e=>window.__shots.push(e.detail));window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};const speech=new EventTarget();speech.getVoices=()=>[{lang:'pt-BR',name:'Voz de teste'}];speech.cancel=()=>{};speech.speak=u=>{window.__spoken.push({text:u.text,lang:u.lang});u.onstart?.();queueMicrotask(()=>u.onend?.())};Object.defineProperty(window,'speechSynthesis',{value:speech,configurable:true});`});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`navigator.vibrate=()=>false;window.__ready=[];window.__shots=[];window.__spoken=[];document.addEventListener('fut-scene-ready',e=>window.__ready.push(e.detail));document.addEventListener('fut-shot-event',e=>window.__shots.push(e.detail));window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};const speech=new EventTarget();speech.getVoices=()=>[{lang:'pt-BR',name:'Voz de teste'}];speech.cancel=()=>{};speech.speak=u=>{window.__spoken.push({text:u.text,lang:u.lang});u.onstart?.();queueMicrotask(()=>u.onend?.())};Object.defineProperty(window,'speechSynthesis',{value:speech,configurable:true});`});
   await send('Emulation.setDeviceMetricsOverride',{width:1000,height:760,deviceScaleFactor:.5,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.navigate',{url:`${origin}/#fut-letras/nivel-1`});
@@ -44,7 +44,7 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.phase'),'ready');
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.attempts'),'3');
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});
-  for(const wrong of ['I','O','U']){
+  for(const wrong of await evaluate("window.__ready.at(-1).targets.filter(t=>t.vowel!=='A').map(t=>t.vowel)")){
     const events=await drag(wrong);assert.equal(events.at(-1).type,'saved',`A vogal incorreta ${wrong} deve provocar defesa, inclusive em cobranças baixas.`);
     assert.ok(events.some(event=>event.type==='target-hit'&&event.vowel===wrong));await ready();
     await evaluate('document.querySelector("[data-match-action=pause]").click()');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
@@ -54,8 +54,8 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
   await evaluate('document.querySelector("[data-match-action=pause]").click()');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.attempts'),'3');
   for(let error=0;error<3;error++){
-    const events=await drag('E',false,error===0);console.log(`Defesa confirmada: E; ${events.at(-1).attempts} tentativas restantes.`);
-    assert.equal(events.at(-1).type,'saved');assert.ok(events.some(event=>event.type==='target-hit'&&event.vowel==='E'));
+    const wrong=await evaluate("window.__ready.at(-1).targets.find(t=>t.vowel!=='A').vowel");const events=await drag(wrong,false,error===0);console.log(`Defesa confirmada: ${wrong}; ${events.at(-1).attempts} tentativas restantes.`);
+    assert.equal(events.at(-1).type,'saved');assert.ok(events.some(event=>event.type==='target-hit'&&event.vowel===wrong));
     assert.equal(await evaluate('document.querySelector(".fl-match").dataset.attempts'),String(2-error));
     if(error<2){await ready();assert.equal(await evaluate('document.querySelector(".fl-match").dataset.target'),'A');}
   }

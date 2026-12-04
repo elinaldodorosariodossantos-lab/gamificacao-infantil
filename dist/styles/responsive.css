@@ -1,0 +1,58 @@
+﻿/* Shared viewport and layout refinements. Gameplay and scene coordinates are unchanged. */
+:root{--screen-gutter:clamp(12px,2vw,28px)}
+.world,.fl-page:not(.fl-match),.race-menu-page,.shapes-menu{scroll-padding-block:24px;overflow-wrap:break-word}
+.world-card{display:flex;flex-direction:column;min-width:0}
+.world-card-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+.world-card-copy .world-play{margin-top:auto}
+.world-footer p{min-width:0;text-wrap:balance}
+.world-header{max-width:1600px;width:100%;margin-inline:auto}
+.race-menu-content,.shapes-menu-heading,.shapes-character-gallery{min-width:0}
+.race-page,.shapes-page,.fl-match{height:100dvh;min-height:0}
+.race-pause-overlay,.race-level-result,.shapes-paused,.fl-completion{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
+.race-pause-card,.race-level-result>div,.shapes-pause-card,.fl-completion>div{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:621px) and (max-width:1100px){
+ .world-library .game-grid>.world-card:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 32px)/2);justify-self:center}
+ .world-card-copy h2{font-size:clamp(1.65rem,3.3vw,2.35rem)}
+}
+@media(max-width:380px){
+ .world{padding-inline:20px}.world-card-copy h2{font-size:1.85rem}.world-card-copy p{font-size:1.1rem}.world-card-status{font-size:1rem}.world-play.card-link{font-size:1.8rem;gap:10px}.world-game-category{min-width:0;padding-inline:12px}
+ .shapes-menu-reference .shapes-character-card strong{font-size:1.05rem}
+}
+/* On handheld screens, navigation and audio share a row; the learning panel gets its own row. */
+@media(max-width:600px) and (min-height:501px){
+ .shapes-page .shapes-back,.shapes-page .shapes-pause{box-sizing:border-box;top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:16px}
+ .shapes-page .shapes-back{left:max(12px,env(safe-area-inset-left))}.shapes-page .shapes-pause{left:70px}
+ .shapes-page .shapes-audio{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));left:auto;bottom:auto;width:auto;max-width:none;display:flex;gap:8px;transform:none}
+ .shapes-page .shapes-audio button{box-sizing:border-box;width:48px;height:48px;min-height:48px;padding:8px;border-radius:16px}
+ .shapes-page .shapes-counter{box-sizing:border-box;top:calc(78px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);width:min(330px,calc(100% - 24px));max-width:none;min-height:80px;padding:10px 12px;gap:12px}
+ .shapes-page .shapes-counter .shapes-target-icon svg{width:52px;height:56px}.shapes-page .shapes-goal-slot{width:21px;height:28px}.shapes-page .shapes-goal-slot>svg{width:18px;height:24px}
+ .shapes-page .shapes-counter .shapes-lives{flex-direction:row}.shapes-page .shapes-counter .shapes-lives svg{width:19px;height:21px}
+ .shapes-page .shapes-speed{top:calc(174px + env(safe-area-inset-top));right:12px;left:auto;min-width:0;width:80px;padding:7px;box-sizing:border-box}
+ .shapes-page .shapes-collection-message,.shapes-page .shapes-impact-message,.shapes-page .shapes-challenge-feedback{top:calc(174px + env(safe-area-inset-top));left:12px;right:auto;transform:none;max-width:calc(100% - 116px);box-sizing:border-box}
+}
+@media(min-width:601px) and (max-width:1100px) and (min-height:501px){
+ .shapes-page .shapes-counter{top:94px;left:50%;right:auto;transform:translateX(-50%);width:min(480px,calc(100% - 40px));box-sizing:border-box}
+ .shapes-page .shapes-audio{top:20px;right:20px;left:auto;bottom:auto;transform:none;width:auto;display:flex;gap:10px}
+ .shapes-page .shapes-speed{top:20px;right:150px;left:auto;min-width:90px}
+}
+/* Short landscape menus use columns instead of oversized stacked cards. */
+@media(max-height:500px) and (min-width:500px){
+ .world{padding:12px 26px 22px}.world-header{padding-top:0;min-height:94px}.world-header h1{height:100px;width:calc(100% - 170px);margin:0}.world-greeting{min-height:52px;padding:5px 8px;top:3px}.world-greeting strong{font-size:.9rem}.world-greeting>span>span{font-size:.8rem}.world-avatar{width:34px;height:34px;flex-basis:34px}
+ .world-library{margin-top:22px}.world-library .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px;max-width:820px}.world-library .game-grid>.world-card:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 26px)/2);justify-self:center}
+ .world-card-cover.card-illustration{height:150px}.world-card-copy{padding:0 12px 14px}.world-card-copy h2{font-size:1.65rem;height:80px;min-height:80px;margin-inline:-20px}.world-card-copy p{font-size:1rem;min-height:46px}.world-game-category{font-size:.9rem;min-width:0;padding-inline:12px}.world-play.card-link{min-height:54px;font-size:1.6rem;gap:8px}.world-card-status{font-size:.95rem;min-height:34px;top:-12px;padding:3px 8px}.world-card-status .icon{width:23px;height:23px;flex-basis:23px}
+ .world-footer{margin-top:24px;min-height:48px}.world-footer p{font-size:1rem}
+ .race-menu-page .race-garage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.race-menu-page .race-car-preview{height:120px}.race-menu-page .race-car-choice>strong{font-size:1.1rem}.race-menu-page .race-menu-heading p{max-width:100%;font-size:.9rem}
+ .race-menu-page.race-icon-levels .race-level-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%}.race-menu-page.race-icon-levels .race-level-card{padding:14px 10px}.race-menu-page.race-icon-levels .race-level-label{width:48px;height:48px;margin-bottom:10px;border-radius:16px}.race-icon-levels .race-level-label>strong{font-size:30px}.race-icon-levels .race-level-speed-icon{gap:4px;padding:4px}.race-icon-levels .race-difficulty-gauge{width:38px}.race-icon-levels .race-difficulty-pips svg{width:12px}.race-icon-levels .race-level-speed-value{font-size:16px}.race-menu-page.race-icon-levels .race-level-art{height:105px;margin-block:8px}.race-menu-page.race-icon-levels .race-level-play{min-height:48px}
+ .shapes-menu.shapes-menu-reference{padding:82px 32px 28px;justify-content:flex-start;gap:16px}.shapes-menu-reference .shapes-menu-heading{margin:0;width:min(650px,100%)}.shapes-menu-reference .shapes-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 16px}.shapes-menu-reference .shapes-character-card:last-child{grid-column:auto;width:auto}.shapes-menu-reference .shapes-character-preview{height:160px}.shapes-menu-reference .shapes-menu-play{min-height:58px;font-size:1.5rem}
+ .fl-game-hud{grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr);gap:12px;left:16px;right:16px}.fl-game-hud .fl-hud-brand{display:none}.fl-mission{max-width:100%;width:100%;box-sizing:border-box}.fl-counters{min-width:0;justify-content:flex-end}.fl-counter{flex:1;min-width:0}.fl-counter>span{white-space:normal;font-size:.7rem}.fl-audio-controls{left:74px;gap:6px;bottom:12px}.fl-audio-controls button{box-sizing:border-box;width:44px;height:44px}.fl-shot-hint{max-width:calc(100% - 340px);padding:6px 9px;font-size:.75rem;bottom:14px}
+ .race-page.race-level-game .race-heading{top:14px;left:170px;right:148px;transform:none;width:auto;max-width:none}.race-page.race-level-game .race-heading h1{font-size:clamp(.95rem,2.5vw,1.35rem)}
+}
+@media(prefers-reduced-motion:reduce){.world-card,.shapes-character-card,.race-car-choice{transition:none;animation:none}}
+/* Hidden dialogs and controls must stay hidden through every breakpoint. */
+.shapes-page .shapes-audio[hidden]{display:none}
+.fl-shot-hint{box-sizing:border-box}
+@media(max-height:500px) and (min-width:500px){.shapes-menu-reference .shapes-character-arrow{top:-42px;width:40px;height:40px}.shapes-menu-reference .shapes-character-prev{left:0}.shapes-menu-reference .shapes-character-next{right:0}}
+@media(max-width:680px) and (min-height:501px){
+ .race-page.race-level-game .race-heading{top:146px;left:12px;right:12px;transform:none;width:auto;max-width:none}.race-page.race-level-game .race-heading h1{font-size:clamp(1.25rem,5.8vw,1.9rem)}.race-page.race-level-game .race-heading p{font-size:.65rem;margin-bottom:4px}
+}
+@media(max-height:500px) and (min-width:500px){.race-page.race-level-game .race-heading{left:210px}}

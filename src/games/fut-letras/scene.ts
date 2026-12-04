@@ -85,7 +85,7 @@ export function mountScene(canvas: HTMLCanvasElement, options:SceneOptions = {})
     const goal = createGoal();scene.add(goal);
     const keeper = createGoalkeeper();scene.add(keeper.root);
     const ball = createBall();scene.add(ball);
-    const stadium = createStadium();scene.add(stadium.root);
+    const stadium = createStadium(resume);scene.add(stadium.root);
     let character: FootballCharacter | undefined, targets: VowelTargetsModel | undefined;
     if (mode === 'match') {
       ball.position.set(...penaltySetup.ball);keeper.root.position.set(...penaltySetup.goalkeeper);
@@ -104,7 +104,7 @@ export function mountScene(canvas: HTMLCanvasElement, options:SceneOptions = {})
       canvas.dataset.triangles = String(renderer.info.render.triangles);
       document.dispatchEvent(new CustomEvent('fut-scene-ready', { detail: {
         engine: 'Three.js', mode, camera: camera.type, objects: [field.name, goal.name, keeper.root.name, ball.name, stadium.root.name, ...(character && targets ? [character.root.name, targets.root.name] : [])],
-        targets: targets?.targets.map(target => ({ vowel: target.config.vowel, color: target.config.color, radius: target.collider.radius, center: target.collider.center.toArray(), depth: .2, point: projected(target.root.position), left: projected(target.root.position.clone().add(new Vector3(-target.config.radius, 0, 0))), right: projected(target.root.position.clone().add(new Vector3(target.config.radius, 0, 0))), top: projected(target.root.position.clone().add(new Vector3(0, target.config.radius, 0))), bottom: projected(target.root.position.clone().add(new Vector3(0, -target.config.radius, 0))) })),
+        targets: targets?.targets.filter(target=>target.root.visible).map(target => ({ vowel: target.config.vowel, color: target.config.color, radius: target.collider.radius, center: target.collider.center.toArray(), depth: .2, point: projected(target.root.position), left: projected(target.root.position.clone().add(new Vector3(-target.config.radius, 0, 0))), right: projected(target.root.position.clone().add(new Vector3(target.config.radius, 0, 0))), top: projected(target.root.position.clone().add(new Vector3(0, target.config.radius, 0))), bottom: projected(target.root.position.clone().add(new Vector3(0, -target.config.radius, 0))) })),
         character: character ? (() => {
           const bounds = new Box3().setFromObject(character.root);
           return { rig: Object.keys(character.rig), center: projected(bounds.getCenter(new Vector3())), top: projected(new Vector3(penaltySetup.character[0], bounds.max.y, penaltySetup.character[2])), bottom: projected(new Vector3(penaltySetup.character[0], bounds.min.y, penaltySetup.character[2])), left: projected(new Vector3(bounds.min.x, 1.8, penaltySetup.character[2])), right: projected(new Vector3(bounds.max.x, 1.8, penaltySetup.character[2])) };

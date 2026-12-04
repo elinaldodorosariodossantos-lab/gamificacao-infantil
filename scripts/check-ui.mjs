@@ -114,8 +114,8 @@ try {
   await waitFor(`window.__sceneReady.at(-1)?.mode === 'match'`);
   const match = await evaluate('window.__sceneReady.at(-1)');
   assert.deepEqual(match.objects, ['field', 'goal', 'goalkeeper', 'ball', 'stadium', 'football-robot', 'vowel-targets']);
-  assert.deepEqual(match.targets.map(target => target.vowel), ['A', 'E', 'I', 'O', 'U']);
-  assert.equal(new Set(match.targets.map(target => target.color)).size, 5);
+  assert.equal(match.targets.length,2);assert.ok(match.targets.some(target=>target.vowel==='A'));assert.equal(new Set(match.targets.map(target=>target.vowel)).size,2);
+  assert.equal(new Set(match.targets.map(target => target.color)).size, 2);
   assert.deepEqual(match.character.rig, ['torso', 'head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg']);
   assert.ok(match.calls < 300 && match.triangles < 100000, 'Orçamento gráfico da partida.');
   for (const target of match.targets) {
@@ -153,7 +153,7 @@ try {
   assert.equal(await evaluate('Boolean(document.querySelector(".fl-scene-error button"))'), true);
   await evaluate('document.querySelector(".fl-scene-error button").click()');
   await waitFor(`document.querySelector('canvas')?.dataset.renderer === 'three' && window.__sceneReady.at(-1)?.mode === 'match'`);
-  assert.equal(await evaluate('window.__sceneReady.at(-1).targets.length'), 5, 'Recuperação preserva os alvos e o modo da partida.');
+  assert.equal(await evaluate('window.__sceneReady.at(-1).targets.length'), 2, 'Recuperação preserva os alvos e o modo da partida.');
   await send('Page.reload');
   for (let i = 0; i < 60; i++) {
     if (await evaluate('Boolean(document.querySelector(".fl-match"))')) break;

@@ -1,0 +1,10 @@
+﻿import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const b=await build({stdin:{contents:`export * from './src/games/corrida-formas/interaction/collectibles.ts';export * from './src/games/corrida-formas/interaction/obstacles.ts';`,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'}),T=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+for(const target of T.endlessShapeKinds)for(let seed=1;seed<=100;seed++){
+ let state=seed;const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32),obstacles=new T.ShapesObstacleField(random),field=new T.ShapesCollectibleField(obstacles.slots,random);
+ field.slots.forEach((slot,i)=>Object.assign(slot,{active:true,collected:false,distance:40+i*14,lane:0,elevation:0}));field.setTarget(target);const sequence=field.slots.map(s=>s.kind);assert.equal(new Set(sequence).size,5);const matches=sequence.filter(k=>k===target).length;assert.ok(matches>=8&&matches<=18,JSON.stringify({seed,target,matches}));let wrong=0,correct=0;for(const kind of sequence){wrong=kind===target?0:wrong+1;correct=kind===target?correct+1:0;assert.ok(wrong<=3);assert.ok(correct<=2);}
+ const stable=()=>assert.deepEqual(field.slots.map(s=>s.kind),sequence,'Shapes must not change as they approach');field.setTarget(target);stable();const collider={x:0,y:0,height:2.85};for(let i=0;i<20;i++){field.update(.05,1,obstacles.slots,collider,collider,true);stable();}
+ const next=T.endlessShapeKinds.find(k=>k!==target),near=field.slots.filter(s=>s.distance<24).map(s=>[s.id,s.kind]);field.setTarget(next);for(const [id,kind]of near)assert.equal(field.slots[id].kind,kind,'Do not swap shapes within reaction distance');assert.ok(field.slots.some(s=>s.distance>=24&&s.kind===next));assert.ok(field.slots.some(s=>s.distance>=24&&s.kind!==next));
+}
+console.log('PASS: 500 seeded target scenarios; all five shapes mixed, target/distraction balance, bounded streaks, stable approach and safe target changes.');

@@ -16,6 +16,7 @@ export function segmentSphere(from: Vector3, to: Vector3, sphere: Sphere, radius
 export function firstTarget(from: Vector3, to: Vector3, targets: readonly VowelTargetModel[]): VowelTargetModel | null {
   let first: VowelTargetModel | null = null, nearest = Infinity;
   for (const target of targets) {
+    if(!target.root.visible)continue;
     const t = segmentSphere(from, to, target.collider);
     if (t !== null && t < nearest) { nearest = t;first = target; }
   }
