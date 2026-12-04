@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { withBrowser } from './browser-session.mjs';
 await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:`navigator.vibrate=()=>false;window.__ready=[];window.__shots=[];window.__spoken=[];document.addEventListener('fut-scene-ready',e=>window.__ready.push(e.detail));document.addEventListener('fut-shot-event',e=>window.__shots.push(e.detail));window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};const speech=new EventTarget();speech.getVoices=()=>[{lang:'pt-BR',name:'Voz de teste'}];speech.cancel=()=>{};speech.speak=u=>{window.__spoken.push({text:u.text,lang:u.lang});u.onstart?.();queueMicrotask(()=>u.onend?.())};Object.defineProperty(window,'speechSynthesis',{value:speech,configurable:true});`});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`navigator.vibrate=()=>false;window.__ready=[];window.__shots=[];window.__spoken=[];window.__prompts=[];const originalMediaPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.src.includes('/som/vogais/'))window.__prompts.push(this.src);return originalMediaPlay.call(this);};document.addEventListener('fut-scene-ready',e=>window.__ready.push(e.detail));document.addEventListener('fut-shot-event',e=>window.__shots.push(e.detail));window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};const speech=new EventTarget();speech.getVoices=()=>[{lang:'pt-BR',name:'Voz de teste'}];speech.cancel=()=>{};speech.speak=u=>{window.__spoken.push({text:u.text,lang:u.lang});u.onstart?.();queueMicrotask(()=>u.onend?.())};Object.defineProperty(window,'speechSynthesis',{value:speech,configurable:true});`});
   await send('Emulation.setDeviceMetricsOverride',{width:1000,height:760,deviceScaleFactor:.5,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.navigate',{url:`${origin}/#fut-letras/nivel-1`});
   const ready=()=>waitFor(`document.querySelector('.fl-match')?.dataset.phase==='ready'&&document.querySelector('canvas')?.dataset.renderer==='three'`);
   await ready();
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.target'),'A');
-  assert.deepEqual(await evaluate('window.__spoken.at(-1)'),{text:'Acerte a vogal A!',lang:'pt-BR'});
-  await evaluate('document.querySelector("[data-match-action=repeat]").click()');assert.equal(await evaluate('window.__spoken.at(-1).text'),'Acerte a vogal A!');
+  assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/a.wav'));
+  await evaluate('document.querySelector("[data-match-action=repeat]").click()');assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/a.wav'));
   await evaluate('document.querySelector("[data-match-action=pause]").click()');
   assert.equal(await evaluate('document.querySelector(".fl-pause-dialog").open'),true);
   await evaluate('document.querySelector("[data-match-action=resume]").click()');
@@ -74,7 +74,7 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
     const expected=level===1?['A','E']:level===2?['I','O','U']:['A','E','I','O','U'];
     for(let round=0;round<expected.length;round++){
       await ready();const vowel=await evaluate('document.querySelector(".fl-match").dataset.target');
-      assert.equal(await evaluate('window.__spoken.at(-1).text'),`Acerte a vogal ${vowel}!`);
+      assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/'+vowel.toLowerCase()+'.wav'));
       assert.equal(vowel,expected[round]);
       const events=await drag(vowel,level===2);console.log(`Nível ${level}, rodada ${round+1}: ${vowel} — ${events.at(-1).type}, ${events.at(-1).score} pontos.`);
       assert.equal(events.at(-1).type,'goal',`Vogal ${vowel} correta deve resultar em gol.`);

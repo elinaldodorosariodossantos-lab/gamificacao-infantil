@@ -6,6 +6,8 @@ export class AudioController {
   private disposed = false;
   private utterance: SpeechSynthesisUtterance | null = null;
   private talking = false;
+  private narration:HTMLAudioElement|null=null;
+  private readonly vowelClips=new Map<string,HTMLAudioElement>();
   private readonly celebration = new Audio('./assets/fut-letras/som/comemoracao.mpeg');
   private readonly defeat = new Audio('./assets/fut-letras/som/perdeu.mpeg');
   private readonly buffers=new Map<boolean,AudioBuffer>();
@@ -18,9 +20,10 @@ export class AudioController {
   private voices: SpeechSynthesisVoice[] = [];
   constructor(private readonly status: (available: boolean) => void,private readonly preferences:AudioPreferences={muted:false},private readonly canReact:()=>boolean=()=>false) {
     this.celebration.preload='auto';this.defeat.preload='auto';
+    for(const vowel of ['A','E','I','O','U']){const clip=new Audio('./assets/fut-letras/som/vogais/'+vowel.toLowerCase()+'.wav');clip.preload='auto';this.vowelClips.set(vowel,clip);}
     if ('speechSynthesis' in window) {
       this.voices = speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged', this.refreshVoices);
-    } else status(false);
+    }
   }
   private refreshVoices = (): void => { this.voices = speechSynthesis.getVoices(); };
   unlock(): void {
@@ -31,10 +34,22 @@ export class AudioController {
     const context=this.context;if(!context||this.loadingBuffers)return;this.loadingBuffers=true;
     [true,false].forEach((goal,index)=>{void this.audioFiles[index].then(bytes=>bytes?context.decodeAudioData(bytes):null).then(buffer=>{if(buffer&&!this.disposed)this.buffers.set(goal,buffer);}).catch(()=>{});});
   }
-  speak(text: string, delivery: {rate?:number;pitch?:number} = {}): void {
-    if (this.disposed || this.muted || !('speechSynthesis' in window)) return;
-    this.stopReaction();speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);utterance.lang = 'pt-BR';utterance.rate = delivery.rate ?? .86;utterance.pitch = delivery.pitch ?? 1.08;
+  speak(text:string,delivery:{rate?:number;pitch?:number}={}):void {
+    if(this.disposed||this.muted)return;this.stopReaction();this.stopNarration();this.utterance=null;if('speechSynthesis' in window)speechSynthesis.cancel();
+    const vowel=/^Acerte a vogal ([AEIOU])!$/i.exec(text)?.[1].toUpperCase(),clip=vowel?this.vowelClips.get(vowel):undefined;
+    if(!clip){this.speakSynthesized(text,delivery);return;}
+    this.narration=clip;this.talking=true;clip.currentTime=0;clip.volume=1;clip.playbackRate=1;
+    clip.onplaying=()=>{if(this.narration===clip)this.status(true);};clip.onended=()=>{if(this.narration===clip){this.narration=null;this.talking=false;}};
+    const fallback=()=>{if(this.narration!==clip||this.disposed||this.muted)return;this.stopNarration();this.speakSynthesized(text,delivery);};clip.onerror=fallback;
+    try{void clip.play().catch(fallback);}catch{fallback();}
+  }
+  private stopNarration():void {const clip=this.narration;this.narration=null;if(clip){clip.onplaying=null;clip.onended=null;clip.onerror=null;clip.pause();clip.currentTime=0;}this.talking=false;}
+  private speakSynthesized(text:string,delivery:{rate?:number;pitch?:number}={}):void {
+    if(this.disposed||this.muted||!('speechSynthesis' in window)){this.status(false);return;}
+    // Accents distinguish vowel sounds from the conjunction E and article O in Portuguese.
+    const sounds:Record<string,string>={A:'á',E:'é',I:'i',O:'ó',U:'u'};text=text.replace(/^Acerte a vogal ([AEIOU])!$/i,(_,vowel:string)=>'Acerte a vogal: '+sounds[vowel.toUpperCase()]+'!');
+    const utterance = new SpeechSynthesisUtterance(text);utterance.lang = 'pt-BR';utterance.rate = delivery.rate ?? .88;utterance.pitch = delivery.pitch ?? 1;
+    this.voices=speechSynthesis.getVoices();
     const voice = this.voices.find(v => /^pt[-_]BR$/i.test(v.lang)) ?? this.voices.find(v => /^pt/i.test(v.lang));
     if (voice) { try { utterance.voice = voice; } catch { /* Voz indisponível: usa a seleção nativa por idioma. */ } }
     utterance.onstart = () => {if(this.utterance===utterance){this.talking=true;this.status(true);}};
@@ -77,7 +92,7 @@ export class AudioController {
     const clip=this.reactionAudio;this.reactionAudio=null;
     if(clip){clip.onended=null;clip.onerror=null;clip.onloadedmetadata=null;clip.pause();clip.currentTime=0;}
   }
-  stop(): void { this.stopReaction(); if ('vibrate' in navigator) { try { navigator.vibrate(0); } catch {} } this.talking=false;if ('speechSynthesis' in window) speechSynthesis.cancel();this.utterance = null; }
+  stop(): void { this.stopNarration();this.stopReaction(); if ('vibrate' in navigator) { try { navigator.vibrate(0); } catch {} } this.talking=false;if ('speechSynthesis' in window) speechSynthesis.cancel();this.utterance = null; }
   toggle(): void { this.muted = !this.muted;if (this.muted) { this.stop();void this.context?.suspend().catch(()=>{}); } else this.unlock(); }
   effect(kind: 'whistle' | 'kick' | 'save' | 'goal' | 'miss'): void {
     if (this.muted || this.disposed) return;
@@ -101,7 +116,7 @@ export class AudioController {
   }
   dispose(): void {
     this.disposed = true;this.stop();this.buffers.clear();
-    for(const clip of [this.celebration,this.defeat]){clip.removeAttribute('src');clip.load();}
+    for(const clip of [this.celebration,this.defeat,...this.vowelClips.values()]){clip.removeAttribute('src');clip.load();}
     if ('speechSynthesis' in window) speechSynthesis.removeEventListener('voiceschanged', this.refreshVoices);
     void this.context?.close().catch(() => {});this.context = null;
   }
