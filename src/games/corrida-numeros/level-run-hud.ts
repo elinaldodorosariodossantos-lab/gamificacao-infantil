@@ -1,0 +1,21 @@
+import {collisionIllustration} from './collision-illustration.js';
+﻿import {FinishPresentation,finishDuration} from './finish-presentation.js';
+import {type RaceLevelRun} from './levels.js';
+export class LevelRunHud {
+ private revision=-1;private readonly finish:FinishPresentation;private readonly abort=new AbortController();private finishStarted=false;private finishWait=0;private resultShown=false;
+ constructor(private readonly host:HTMLElement,private readonly run:RaceLevelRun,restart:()=>void){
+  this.finish=new FinishPresentation(host.querySelector('[data-race-finish]')!);host.querySelector('[data-race-restart]')!.addEventListener('click',restart,{signal:this.abort.signal});
+  host.querySelector('[data-level-result]')!.addEventListener('keydown',event=>{const e=event as KeyboardEvent;if(e.key!=='Tab')return;const buttons=[...host.querySelectorAll<HTMLElement>('[data-level-result] button,[data-level-result] a')].filter(b=>!b.hidden),first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===host.querySelector('[data-level-result]'))){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}},{signal:this.abort.signal});this.render();
+ }
+ render():void{
+  if(this.revision===this.run.revision)return;this.revision=this.run.revision;
+  if(this.run.status==='won'&&!this.finishStarted){this.finishStarted=true;this.finishWait=finishDuration;this.host.classList.add('race-is-finishing');this.finish.show('level-'+this.run.level);}
+  else if(this.run.status==='lost')this.showResult();
+ }
+ private showResult():void{
+  if(this.resultShown)return;this.resultShown=true;this.host.classList.remove('race-is-finishing');this.host.classList.add('race-is-ended');const win=this.run.status==='won',dialog=this.host.querySelector<HTMLElement>('[data-level-result]')!;dialog.querySelector('[data-result-title]')!.textContent=win?'Você venceu!':'Vamos tentar de novo?';dialog.querySelector('[data-result-description]')!.textContent=win?'Você coletou os 20 números e cruzou a chegada. Parabéns!':this.run.lossReason==='missing'?'Voc\u00ea chegou com '+this.run.found.size+'/20 n\u00fameros. Faltaram '+(20-this.run.found.size)+'. Tente novamente!':'Foram duas colisões. Vamos tentar novamente?';const picture=dialog.querySelector<HTMLElement>('[data-result-picture]')!;picture.hidden=win||this.run.lossReason!=='collisions';picture.innerHTML=picture.hidden?'':collisionIllustration(this.run.lastObstacle??'barrier');dialog.classList.toggle('has-collision-picture',!picture.hidden);const next=dialog.querySelector<HTMLAnchorElement>('[data-race-next]')!;next.hidden=!win||this.run.level===3;next.href='#corrida-numeros/nivel-'+(this.run.level+1);dialog.hidden=false;dialog.querySelector<HTMLButtonElement>('[data-race-restart]')!.focus({preventScroll:true});
+ }
+ update(dt:number):void{this.finish.update(dt);if(this.finishWait>0){this.finishWait=Math.max(0,this.finishWait-dt);if(this.finishWait===0)this.showResult();}}
+ dispose():void{this.abort.abort();this.finish.dispose();}
+}
+export function levelRunMarkup():string{return `<section class="race-level-result" data-level-result role="dialog" aria-modal="true" aria-labelledby="race-result-title" tabindex="-1" hidden><div><span class="race-result-flag" aria-hidden="true">🏁</span><h2 id="race-result-title" data-result-title></h2><p data-result-description></p><div data-result-picture hidden></div><button type="button" data-race-restart class="race-result-icon race-retry-action" aria-label="Reiniciar nível" title="Reiniciar nível"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M9 24h29M26 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jogar de novo</span></button><a data-race-next hidden>Próximo nível</a><a href="#corrida-numeros" class="race-result-icon race-menu-action" aria-label="Voltar ao menu inicial do jogo" title="Menu inicial"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m6 23 18-16 18 16M12 20v21h9V29h6v12h9V20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Menu inicial</span></a></div></section>`;}

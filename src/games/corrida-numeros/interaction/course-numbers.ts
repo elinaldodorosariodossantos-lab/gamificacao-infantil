@@ -1,0 +1,11 @@
+﻿import type {CollectibleNumber,NumberCollection,NumberSlot} from './numbers.js';
+import {numberRules,collectibleCount} from './numbers.js';
+import {sweptContact} from './contact.js';
+import {obstacleRules,type Lane,type ObstacleRow} from './obstacles.js';
+/** Missed numbers return on the next lap; collected numbers never respawn. */
+export class CourseNumbers {
+ readonly slots:NumberSlot[]=[];readonly history:NumberCollection[]=[];readonly events:NumberCollection[]=[];time=0;
+ constructor(readonly length:number,random:()=>number=Math.random){if(!Number.isFinite(length)||length<600)throw Error('Course too short for ten safely spaced numbers');const values=Array.from({length:collectibleCount},(_,i)=>(i+1)as CollectibleNumber);for(let i=values.length-1;i>0;i--){const j=Math.min(i,Math.max(0,Math.floor(random()*(i+1))));[values[i],values[j]]=[values[j],values[i]];}let lane:Lane=0;const first=60,last=length-12;for(let i=0;i<collectibleCount;i++){if(i>0){const choices=([-1,0,1]as Lane[]).filter(v=>Math.abs(v-lane)<=1);lane=choices[Math.min(choices.length-1,Math.floor(Math.max(0,random())*choices.length))];}this.slots.push({id:i,generation:0,value:values[i],lane,distance:first+(last-first)*i/(collectibleCount-1),collected:false,vanish:0,phase:random()*Math.PI*2});}}
+ update(dt:number,metres:number,fromX:number,toX:number,_rows:readonly ObstacleRow[]=[]):readonly NumberCollection[]{this.events.length=0;if(!Number.isFinite(dt)||!Number.isFinite(metres)||dt<0||metres<0)return this.events;this.time+=dt;for(const slot of this.slots){const before=slot.distance;slot.distance-=metres;slot.vanish=Math.max(0,slot.vanish-dt);if(!slot.collected&&sweptContact(fromX,toX,before,slot.distance,obstacleRules.lanes[slot.lane+1],obstacleRules.carHalfWidth+1,obstacleRules.carHalfLength+.65)){slot.collected=true;slot.vanish=numberRules.vanishDuration;const record={id:slot.id,generation:slot.generation,value:slot.value,lane:slot.lane,sequence:this.history.length+1};this.history.push(record);this.events.push(record);}if(!slot.collected&&slot.distance< -8){slot.distance+=Math.ceil((-8-slot.distance)/this.length)*this.length;slot.generation++;}}return this.events;}
+ get next():NumberSlot|undefined{return this.slots.filter(slot=>!slot.collected&&slot.distance>6).sort((a,b)=>a.distance-b.distance)[0];}
+}

@@ -1,0 +1,24 @@
+﻿import {ACESFilmicToneMapping,CircleGeometry,DirectionalLight,HemisphereLight,Mesh,MeshStandardMaterial,PerspectiveCamera,Scene,SRGBColorSpace,WebGLRenderer,type Group} from 'three';
+import {shapesCharacters,type ShapesCharacterSelection} from './characters.js';
+import {createShapesCharacter} from './three/runner.js';
+import {release} from './three/primitives.js';
+/** Five previews share one WebGL context. Models are built once and render on demand. */
+export function mountCharacterMenu(host:HTMLElement,selection:ShapesCharacterSelection):()=>void {
+ const gallery=host.querySelector<HTMLElement>('.shapes-character-gallery')!,canvas=gallery.querySelector<HTMLCanvasElement>('canvas')!,buttons=[...gallery.querySelectorAll<HTMLButtonElement>('[data-shapes-character]')],previews=buttons.map(b=>b.querySelector<HTMLElement>('.shapes-character-preview')!),abort=new AbortController();let renderer:WebGLRenderer|undefined,disposed=false;
+ const views:{scene:Scene;camera:PerspectiveCamera;model:Group}[]=[];
+ function render():void {if(disposed||!renderer||document.hidden)return;const r=gallery.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(r.width,r.height,false);renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);for(let i=0;i<views.length;i++){const view=views[i],p=previews[i].getBoundingClientRect(),selected=shapesCharacters[i].id===selection.id;view.model.scale.setScalar(selected?1.08:1.03);view.camera.aspect=p.width/p.height;view.camera.updateProjectionMatrix();renderer.setViewport(p.left-r.left,r.height-(p.bottom-r.top),p.width,p.height);renderer.setScissor(p.left-r.left,r.height-(p.bottom-r.top),p.width,p.height);renderer.render(view.scene,view.camera);}gallery.dataset.previews=String(views.length);gallery.dataset.frames=String(Number(gallery.dataset.frames??0)+1);}
+ function selectionChanged():void {for(const b of buttons){const selected=b.dataset.shapesCharacter===selection.id;b.classList.toggle('is-selected',selected);b.setAttribute('aria-pressed',String(selected));b.querySelector('[data-character-caption]')!.textContent=selected?'Selecionado':'Escolher';}const name=shapesCharacters.find(c=>c.id===selection.id)!.name;host.querySelector('[data-shapes-selection-status]')!.textContent=name+' selecionado';host.dataset.selectedCharacter=selection.id;render();}
+ for(const [index,button]of buttons.entries()){
+  button.addEventListener('click',()=>{selection.choose(button.dataset.shapesCharacter!);selectionChanged();},{signal:abort.signal});
+  button.addEventListener('keydown',event=>{let next=index;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(index+1)%buttons.length;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(index+buttons.length-1)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();buttons[next].focus();buttons[next].click();},{signal:abort.signal});
+ }
+ host.querySelector('.shapes-menu-play')!.addEventListener('click',()=>selection.choose(selection.id),{signal:abort.signal});selectionChanged();
+ const observer=new ResizeObserver(render);const clearGraphics=()=>{for(const view of views)release(view.scene);views.length=0;renderer?.dispose();renderer=undefined;};
+ const fallback=()=>{if(gallery.dataset.renderer==='fallback')return;gallery.classList.add('is-fallback');gallery.dataset.renderer='fallback';const context=renderer;clearGraphics();context?.forceContextLoss();};
+ try{
+  renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.setClearColor(0,0);
+  for(const character of shapesCharacters){const scene=new Scene(),camera=new PerspectiveCamera(34,1,.1,40);camera.position.set(2.2,2.35,-6.4);camera.lookAt(0,1.6,0);scene.add(new HemisphereLight('#eff8ff','#69708e',2.5));const key=new DirectionalLight('#fff4dd',3.6);key.position.set(-4,7,-5);scene.add(key);const rim=new DirectionalLight('#b6dfff',2);rim.position.set(3,4,3);scene.add(rim);const model=createShapesCharacter(character.id);scene.add(model);const floor=new Mesh(new CircleGeometry(1.1,32),new MeshStandardMaterial({color:character.color,roughness:.7,transparent:true,opacity:.3}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;scene.add(floor);views.push({scene,camera,model});}
+  gallery.dataset.renderer='three';canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback();},{signal:abort.signal});observer.observe(gallery);document.addEventListener('visibilitychange',render,{signal:abort.signal});render();
+ }catch{fallback();}
+ return()=>{if(disposed)return;disposed=true;observer.disconnect();abort.abort();const context=renderer;clearGraphics();context?.forceContextLoss();gallery.dataset.disposed='true';};
+}

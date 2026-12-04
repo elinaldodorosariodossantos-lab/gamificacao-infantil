@@ -1,0 +1,24 @@
+﻿import assert from 'node:assert/strict';
+import {withBrowser} from './browser-session.mjs';
+import {speechStubSource,audioSpySource} from './race-audio-test-support.mjs';
+await withBrowser(async({send,evaluate,waitFor,origin,errors})=>{
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:speechStubSource+audioSpySource+`window.liveAudio=[];window.liveCollections=[];window.liveHits=[];window.livePasses=[];document.addEventListener('race-audio-event',e=>liveAudio.push(e.detail.kind));document.addEventListener('race-challenge-collection',e=>liveCollections.push({...e.detail,audioEnd:liveAudio.length}));document.addEventListener('race-obstacle-hit',e=>liveHits.push(e.detail));document.addEventListener('race-obstacle-pass',e=>livePasses.push(e.detail));`});
+ await send('Emulation.setDeviceMetricsOverride',{width:1200,height:820,deviceScaleFactor:.5,mobile:false});await send('Page.navigate',{url:origin+'/#corrida-numeros'});await waitFor('document.querySelector(".race-canvas")?.dataset.renderer==="three"');await waitFor('document.querySelector(".race-canvas")?.dataset.racePhase==="running"');
+ const click=async selector=>{const p=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...p,button:'left',buttons:type==='mousePressed'?1:0,clickCount:1});};
+ await click('[data-audio-toggle]');await click('[data-audio-start]');await waitFor('JSON.parse(document.querySelector(".race-page").dataset.audio).context==="running"');await waitFor('JSON.parse(document.querySelector(".race-page").dataset.audio).clips.length===3');await click('[data-audio-close]');
+ const state=()=>evaluate(`(()=>{const c=document.querySelector('.race-canvas');return{x:+c.dataset.x,slots:JSON.parse(c.dataset.numbers),rows:JSON.parse(c.dataset.obstacles)};})()`);
+ const move=async target=>{const s=await state();if(Math.abs(target-s.x)<.2)return;const right=target>s.x,code=right?'ArrowRight':'ArrowLeft';await send('Input.dispatchKeyEvent',{type:'keyDown',code,key:code,windowsVirtualKeyCode:right?39:37});await waitFor('Number(document.querySelector(".race-canvas").dataset.x)'+(right?'>=':'<=')+String(target+(right?-.15:.15)));await send('Input.dispatchKeyEvent',{type:'keyUp',code,key:code});};
+ const slot=(await state()).slots.filter(s=>!s.collected&&s.distance>15).sort((a,b)=>a.distance-b.distance)[0];const audioBefore=await evaluate('liveAudio.length');
+ await move(slot.lane*3.8);await waitFor(`liveCollections.some(e=>e.id===${slot.id}&&e.generation===${slot.generation})`,60000);
+ const event=await evaluate(`liveCollections.find(e=>e.id===${slot.id}&&e.generation===${slot.generation})`),cues=await evaluate(`(()=>{const i=liveCollections.findIndex(e=>e.id===${slot.id}&&e.generation===${slot.generation});return liveAudio.slice(i>0?liveCollections[i-1].audioEnd:${audioBefore},liveCollections[i].audioEnd);})()`);
+ assert.ok(cues.includes('collect'));assert.ok(cues.includes(event.verdict==='neutral'?'collect':event.verdict));if(event.verdict==='correct')assert.ok(cues.includes('complete'));
+ assert.equal(cues.filter(kind=>kind==='collect').length,1);assert.ok(await evaluate('__samplePlays')>0);assert.equal(await evaluate('__spoken.length'),0);
+ console.log('PASSOU: coleta real produz sinal unico e feedback de '+event.verdict+', com arquivo local e sem narracao.');
+ const row=(await state()).rows.filter(r=>!r.passed&&r.distance>45).sort((a,b)=>a.distance-b.distance)[0],beforeImpact=await evaluate('liveAudio.filter(k=>k==="impact").length');
+ await move(row.lanes[0]*3.8);await waitFor(`liveHits.some(e=>e.row===${row.id}&&e.generation===${row.generation})`,60000);
+ assert.equal(await evaluate('liveAudio.filter(k=>k==="impact").length'),beforeImpact+1);
+ await waitFor(`livePasses.some(e=>e.row===${row.id}&&e.generation===${row.generation})`,60000);assert.equal(await evaluate('liveAudio.filter(k=>k==="impact").length'),beforeImpact+1);
+ assert.equal(await evaluate('__speechOverlap'),0);assert.equal(await evaluate('__audioContexts.length'),1);
+ await evaluate('document.querySelector(".race-back").click()');await waitFor('Boolean(document.querySelector(".library"))');await waitFor('__audioContexts[0].state==="closed"');assert.deepEqual(errors,[]);
+ console.log('PASSOU: colisao real aciona um unico efeito, audio nao duplica, descarte e console limpo.');
+});

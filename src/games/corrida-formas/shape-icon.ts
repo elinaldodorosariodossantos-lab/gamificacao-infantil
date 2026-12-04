@@ -1,0 +1,3 @@
+import {collectibleShapeData,type CollectibleShapeKind} from './collectible-data.js';
+const silhouettes:Record<CollectibleShapeKind,string>={circle:'<circle cx="24" cy="24" r="17"/>',square:'<rect x="7" y="7" width="34" height="34" rx="2"/>',triangle:'<path d="M24 5 44 41H4Z"/>',rectangle:'<rect x="3" y="13" width="42" height="22" rx="2"/>',diamond:'<path d="m24 3 17 21-17 21L7 24Z"/>'};
+export function shapeIcon(kind:CollectibleShapeKind):string {return `<svg viewBox="0 0 48 48" aria-hidden="true" fill="${collectibleShapeData[kind].color}" stroke="#ffffff" stroke-width="2">${silhouettes[kind]}</svg>`;}

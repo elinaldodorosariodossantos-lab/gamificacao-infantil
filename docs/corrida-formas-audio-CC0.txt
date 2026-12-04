@@ -1,0 +1,14 @@
+﻿Corrida das Formas — original procedural audio
+
+The melody note sequence, rhythmic arrangement and synthesized sound-effect
+parameters in src/games/corrida-formas/audio/audio-manager.ts were created for
+this project. No recordings, samples or melodies were copied from third-party
+music or sound libraries. The stadium recordings elsewhere in the repository
+are not used by this game's audio.
+
+To the extent possible under law, the authors dedicate this original musical
+composition and sound-effect arrangement to the public domain under CC0 1.0
+Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+This dedication concerns the musical and sound-effect content only and does
+not change the licenses of the platform, dependencies, fonts or other assets.

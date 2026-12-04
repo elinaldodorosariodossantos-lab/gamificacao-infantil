@@ -1,0 +1,40 @@
+﻿# Corrida das Formas — seleção conforme a referência
+
+A tela de seleção foi reconstruída para seguir a composição visual enviada: fundo de circuito, título volumétrico com bandeiras, faixa azul, cinco cartões coloridos, selo dourado da escolha e botão verde Vamos Jogar. O título permanece Corrida das Formas.
+
+As imagens dos cartões são ilustrações com acabamento 3D, não modelos WebGL. A corrida continua usando os cinco modelos tridimensionais existentes, com os mesmos controles e velocidade. A prévia WebGL anterior foi preservada em `src/games/corrida-formas/character-menu-3d.ts`. A nova seleção usa imagens locais, dispensando renderização 3D nessa tela. A escolha salva e os IDs foram mantidos. As setas laterais, teclado, nomes e botões permanecem elementos HTML funcionais.
+
+## Recursos finais
+
+Gerados com a ferramenta integrada `image_gen`, sem CLI ou chave de API:
+
+- `dist/assets/corrida-formas/selection-circuit-v1.png`: fundo do circuito.
+- `dist/assets/corrida-formas/character-portraits-v3.png`: atlas transparente com cinco personagens.
+
+As versões v1 e v2 dos retratos são intermediárias. A versão v3 preserva personagens opacos e fundo transparente; as margens permitem exibir cada personagem em seu cartão sem recortar a figura. Nenhuma edição de pixels foi feita por código: o código apenas posiciona as regiões do atlas nos cartões.
+
+## Prompts usados
+
+### 1. Retratos — geração
+
+Use case: stylized-concept. Asset type: production game character portrait SPRITE ATLAS, not a UI screenshot. Create one ultra-polished premium 3D cartoon illustration atlas, wide 3:1 composition, exactly FIVE isolated full-body child-friendly characters in a SINGLE HORIZONTAL ROW on a genuinely transparent background. Five equal-width vertical cells, character centers at 10%, 30%, 50%, 70%, 90% of image width. Every head, crown, ponytail, shoe and hand completely inside its own cell with generous transparent margin; same ground baseline and consistent head-to-body proportions around 1:3.4. No frames, labels, text, buttons, scenery, ground discs, cast shadow on ground, or interface. High-end animated feature-film promotional rendering: expressive huge warm brown eyes, sculpted sweeping hair strands, soft skin subsurface shading, beautiful rim lighting, tactile detailed fabric and sneakers, playful adventurous dynamic poses, expressive friendly smiles, commercial children's racing game character art. Left to right: 1) cute child NINJA, navy-black full costume, bright red headband with trailing ribbons, lower-face navy fabric mask, red sash, navy sneakers with red/white trim, crouched adventure pose, friendly determined eyes. 2) cheerful brown-haired GIRL with a high ponytail and pink bow, hot-pink sporty zip-up top with white star emblem, pink shorts/leggings and white-trim pink sneakers, smiling and giving a thumbs up. 3) adventurous smiling brown-haired BOY with gorgeously sculpted tousled hair, bright royal-blue varsity running vest over white short-sleeve hoodie, navy jeans and detailed blue/white sneakers, running pose with one fist toward camera and one knee raised. 4) friendly brown-haired PRINCESS with long flowing curls, ornate gold tiara with pink jewels, vivid pink fantasy running dress with short layered skirt and gold edging, pink athletic shoes, graceful adventure pose. 5) original friendly sturdy green fantasy boy with green skin, broad muscular cartoon build, dark teal tousled hair, teal sleeveless athletic vest, dark navy sports shorts with orange trim, orange wristbands, green sneakers, confident fist-forward pose. Do not use any franchise logos or copy a named superhero's exact costume. Match the highly finished character-selection art of a sunny colorful children's 3D arcade racing game. Prioritize expressive faces, large clean silhouettes, believable hands and high detail. EXACTLY five characters, no extra characters, no cropping, no letters.
+
+### 2. Fundo — geração
+
+Use case: stylized-concept. Asset type: wide 16:9 background plate for a premium children's 3D arcade racing game's character selection screen. Ultra-polished colorful animated feature-film quality, sunny blue sky with fluffy white clouds, lush green rounded trees, modern cheerful blue/purple city towers in distance, curved race grandstand structures at left and right, black-and-white checkered safety walls, bright blue track edging and colorful guardrails. View from low standing height toward a straight racing circuit vanishing near center. Bottom foreground is an immaculate asphalt checkerboard starting grid with large subtle gray/purple squares; two beautifully rendered orange traffic cones at the very bottom left and bottom right corners. Right upper background contains a purple stadium display board with a blank clean purple face, no writing. Composition is symmetrical and spacious, room for a large logo in top middle and a row of five large character cards in the middle/lower area, dramatic perspective. Rich saturated cyan sky, royal blue, purple, lime greens, warm sunshine and soft cinematic shadows, detailed grass and curb textures. Background only: NO people, NO characters, NO cars, NO text, NO logos, NO UI buttons, NO cards, NO floating collectibles, NO watermarks. This must be an attractive finished playable-game UI backdrop, not a wireframe or low-poly prototype.
+
+### 3. Margens — edição do atlas
+
+Edit this transparent five-character game atlas only to correct layout spacing. Preserve the EXACT five character identities, detailed cinematic 3D rendering, facial features, costumes, colors, expressions and poses. Keep a transparent background, no text or cards. Output a wide 3:1 atlas with exactly five equal-width vertical cells. Normalize each character to fit COMPLETELY inside its own cell, centered at 10%,30%,50%,70%,90% of total image width. Shrink each character about 20% and recenter as necessary, leaving at least 8% of each cell width transparent on both left and right; no ribbon, finger, shoe, crown or hair can extend across a cell boundary. Leave 8% transparent margin at top and bottom; align feet at 90% image height. Keep all five as isolated full-body cutouts. Character order Ninja, pink girl, blue boy, pink princess, green athletic boy. No clipping and no overlapping between neighboring cells. Do not change artistic quality or add objects.
+
+### 4. Transparência — edição final
+
+Use case: background-extraction. Remove the entire white/light-gray background from this five-character sprite atlas. The output must have genuinely TRANSPARENT alpha=0 outside the five character silhouettes, including ALL blank space at the top, bottom, edges and between the five characters. No white or gray paper, no translucent white veil, no studio floor, no haze and no shadows outside the character silhouettes. Keep the exact image size and preserve every character's current pixel position, scale, pose, identity, colors and beautiful 3D rendering. Keep the same five equal-width cells, all complete figures within their cells. Change only background transparency. Preserve clean antialiased character edges. This is a production transparent PNG atlas to be laid over vivid blue/pink/purple/green cards.
+
+## Integração e validação
+
+Arquivos atualizados: `character-menu-page.ts`, `character-menu.ts`, `characters.ts`, `dist/styles/corrida-formas.css`, testes de seleção/entrada e bundles da Corrida das Formas. A prévia 3D original foi preservada como módulo separado. O Huck ganhou a paleta verde da arte, conservando traje próprio verde-azulado e detalhes laranja. A Menina recebeu tom de pele correspondente à ilustração.
+
+Execute `npm run dev` e entre em `#corrida-formas/personagens`. O teste `node scripts/check-shapes-characters.mjs` valida escolha exclusiva, teclado, persistência, integração na corrida, responsividade e descarte dos eventos. As capturas são feitas após decodificar e pintar as imagens para evitar registrar cartões ainda vazios durante o carregamento.
+
+Nenhuma funcionalidade da Etapa 05 foi iniciada.

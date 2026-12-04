@@ -1,0 +1,3 @@
+﻿/** Cropped windows of the supplied artwork; clip explicitly even when the viewport has letterboxing. */
+const windows:Readonly<Record<string,readonly number[]>>={title:[175,12,1170,215],'corrida-numeros':[620,285,440,183],'corrida-formas':[1130,286,431,178]};
+export function libraryReferenceArt(id:string):string {const [x,y,width,height]=windows[id],clip='library-art-'+id;return `<svg class="world-reference-art" viewBox="${x} ${y} ${width} ${height}" preserveAspectRatio="xMidYMid ${id==='title'?'meet':'slice'}" aria-hidden="true" focusable="false"><defs><clipPath id="${clip}"><rect x="${x}" y="${y}" width="${width}" height="${height}"/></clipPath></defs><image href="./assets/library/reference-library.png" width="1672" height="941" clip-path="url(#${clip})"/></svg>`;}

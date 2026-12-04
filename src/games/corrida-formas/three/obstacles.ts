@@ -1,0 +1,27 @@
+﻿import {BufferGeometry,Color,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,RingGeometry} from 'three';
+import {batch,box,paint,part} from './primitives.js';
+import {tramRide} from '../route-rules.js';
+import {shapesObstacleRules,type ShapesObstacleKind,type ShapesObstacleSlot} from '../interaction/obstacles.js';
+const kinds=['low','overhead','block','ride'] as const;
+function templates():Record<ShapesObstacleKind,Group>{
+ const orange=paint('#ff9d27',.45),white=paint('#fff6de'),blue=paint('#086fae'),purple=paint('#8757cf'),dark=paint('#26435a'),yellow=paint('#ffdb54');
+ const arrow=(root:Group,y:number,z:number,direction:number)=>{box(root,[.07,.22,.025],[0,y,z],white,.01);for(const side of [-1,1]){const tip=box(root,[.07,.18,.025],[side*.055,y+direction*.08,z],white,.01);tip.rotation.z=side*direction*.7;}};
+ const low=new Group();for(const side of [-1,1]){box(low,[.4,.12,.55],[side*.91,.13,0],dark,.03);box(low,[.16,.6,.18],[side*.91,.4,0],orange,.04);}box(low,[2.4,.43,.42],[0,.55,0],orange,.06);for(const x of [-.85,-.45,.45,.85]){const stripe=box(low,[.12,.33,.025],[x,.55,.225],white,.01);stripe.rotation.z=-.4;}box(low,[.43,.37,.04],[0,.52,.25],blue,.04);arrow(low,.5,.28,1);
+ const overhead=new Group();for(const side of [-1,1]){box(overhead,[.45,.13,.6],[side*1.32,.13,0],dark,.04);box(overhead,[.18,3.2,.25],[side*1.32,1.72,0],purple,.045);for(let i=0;i<4;i++)box(overhead,[.2,.13,.27],[side*1.32,.5+i*.6,0],yellow,.025);}box(overhead,[2.8,1.3,.42],[0,2.68,0],purple,.1);box(overhead,[2.65,.14,.45],[0,2.07,0],yellow,.035);box(overhead,[.62,.6,.035],[0,2.7,.24],blue,.06);arrow(overhead,2.7,.27,-1);
+ const tram=(length:number)=>{const root=new Group(),front=length/2;box(root,[2.5,3.1,length],[0,1.83,0],orange,.2);box(root,[2.6,.25,length+.1],[0,3.42,0],yellow,.12);box(root,[2.6,.32,length+.1],[0,.32,0],dark,.09);box(root,[2.12,1.35,.06],[0,2.42,front+.03],dark,.08);box(root,[1.86,1.12,.07],[0,2.48,front+.07],blue,.07);box(root,[.055,1.1,.08],[0,2.48,front+.12],white,.01);box(root,[2.3,.15,.08],[0,1.48,front+.07],yellow,.025);for(const side of [-1,1]){box(root,[.4,.22,.09],[side*.78,.85,front+.09],white,.05);const windows=Math.max(3,Math.floor(length/1.5));for(let i=0;i<windows;i++){const z=-front+.8+i*(length-1.6)/Math.max(1,windows-1);box(root,[.06,1.25,.95],[side*1.275,2.3,z],dark,.04);box(root,[.07,1.03,.75],[side*1.31,2.33,z],blue,.03);}for(const z of [-front+.6,front-.6])box(root,[.16,.4,.65],[side*1.2,.25,z],dark,.08);}return root;};
+ const block=tram(4.8),ride=tram(18);ride.name='ramp-train-roof';
+ for(const sign of [-1,1]){const h=tramRide.height-.01,points=[[-1.3,0,9],[1.3,0,9],[-1.3,h,9],[1.3,h,9],[-1.3,0,21],[1.3,0,21]],triangles=[[0,4,2],[1,3,5],[2,5,3],[2,4,5],[0,2,3],[0,3,1],[0,1,5],[0,5,4]],positions:number[]=[];for(const triangle of triangles)for(const index of sign>0?triangle:[...triangle].reverse()){const p=points[index];positions.push(p[0],p[1],p[2]*sign);}const geometry=new BufferGeometry();geometry.setAttribute('position',new Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new Float32BufferAttribute(new Float32Array(positions.length/3*2),2));geometry.computeVertexNormals();part(ride,geometry,orange);for(let i=0;i<5;i++){const z=10+i*2.2,y=(21-z)/12*h;const stripe=box(ride,[2.3,.035,.16],[0,y+.025,z*sign],white,.008);stripe.rotation.x=sign*Math.atan(h/12);}}
+ for(const model of [low,overhead,block,ride])batch(model);return{low,overhead,block,ride};
+}
+export class ShapesObstacleView {
+ readonly root=new Group();private readonly pools:Record<ShapesObstacleKind,InstancedMesh[]>={low:[],overhead:[],block:[],ride:[]};private readonly matrix=new Matrix4();private readonly color=new Color();private readonly counts={low:0,overhead:0,block:0,ride:0};private readonly ring:Mesh;
+ constructor(){this.root.name='shapes-obstacle-pool';const models=templates();for(const kind of kinds)for(const object of models[kind].children){if(!(object instanceof Mesh))continue;const mesh=new InstancedMesh(object.geometry,object.material,shapesObstacleRules.pool);mesh.name='shapes-obstacles-'+kind;mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,this.color.set('#ffffff'));mesh.count=0;this.pools[kind].push(mesh);this.root.add(mesh);}
+  this.ring=part(this.root,new RingGeometry(.52,.61,28),new MeshBasicMaterial({color:'#ffce49',transparent:true,opacity:.7,depthWrite:false}));this.ring.rotation.x=-Math.PI/2;this.ring.castShadow=false;this.ring.receiveShadow=false;
+ }
+ sync(slots:readonly ShapesObstacleSlot[],impact:number,x:number,y:number):void {
+  for(const kind of kinds)this.counts[kind]=0;
+  for(const slot of slots){if(slot.distance>shapesObstacleRules.visibleAhead||slot.distance<shapesObstacleRules.recycleBehind-21)continue;const index=this.counts[slot.kind]++;this.matrix.makeTranslation(slot.lane*4,.01,2-slot.distance);this.color.setRGB(1,slot.flash>0?.55:1,slot.flash>0?.3:1);for(const mesh of this.pools[slot.kind]){mesh.setMatrixAt(index,this.matrix);mesh.setColorAt(index,this.color);}}
+  for(const kind of kinds)for(const mesh of this.pools[kind]){mesh.count=this.counts[kind];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}
+  (this.ring.material as MeshBasicMaterial).opacity=0;if(impact>0){this.ring.position.set(x,.1+y,2);this.ring.scale.setScalar(1+(1-impact/.7)*1.6);(this.ring.material as MeshBasicMaterial).opacity=Math.min(.8,impact*1.1);}
+ }
+}

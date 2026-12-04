@@ -1,0 +1,4 @@
+import { DirectionalLight, HemisphereLight, Scene, WebGLRenderer } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { PMREMGenerator } from 'three';
+export function lighting(scene:Scene,renderer:WebGLRenderer):()=>void {scene.add(new HemisphereLight('#d5efff','#79a43e',1.3));const sun=new DirectionalLight('#fff3d5',3.2);sun.position.set(-14,26,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:30,bottom:-35,near:.5,far:100});sun.shadow.bias=-.0003;sun.shadow.normalBias=.03;sun.target.position.set(0,0,-15);scene.add(sun,sun.target);const generator=new PMREMGenerator(renderer),room=new RoomEnvironment();const map=generator.fromScene(room,.04);room.dispose();generator.dispose();scene.environment=map.texture;scene.environmentIntensity=.45;return()=>{sun.shadow.dispose();scene.environment=null;map.dispose();};}

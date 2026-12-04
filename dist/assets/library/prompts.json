@@ -1,0 +1,35 @@
+{
+  "tool": "imagegen integrada",
+  "assets": [
+    {
+      "file": "library-title.png",
+      "transparent": true,
+      "mode": "edit",
+      "prompt": "Recompose this logo horizontally. CRITICAL: exact text \"Mundo de Jogos\" must all be on ONE SINGLE LINE left to right: Mundo de Jogos. Never stack any words vertically. Retain the beautiful glossy rounded 3D toy typography, golden yellow Mundo, white de Jogos, royal blue extruded curved plaque and cyan rim. Place the golden trophy at the FAR RIGHT of the single-line title. One small gold star at each end. Very wide horizontal banner, about 4.5:1 aspect ratio, minimal transparent padding. It will appear as a wide title header across the top of a children's games library. No other words. Genuine transparent alpha background. Preserve the premium dimensional lighting and materials."
+    },
+    {
+      "file": "stadium-background.png",
+      "transparent": false,
+      "mode": "generate",
+      "prompt": "Wide 16:9 background illustration for a premium children's educational games library. Beautiful welcoming stylized 3D football stadium on a bright sunny day, clear saturated blue sky with soft puffy white clouds, rounded grandstands wrapping around left and right sides with many small colorful abstract audience dots, purple and blue stadium banners with NO TEXT, distant large white goal centered at horizon, green rich textured grass soccer field in foreground with white lines, stadium floodlights far left and right. Camera low at midfield facing distant goal, balanced straight-on view. Keep center area open for interface cards to be overlaid by code. High-end colorful animated feature-film rendering with dimensional materials, soft sunlight and shadows, grass detail. No characters in foreground, no logos, no words, no letters, no interface, no cards, no buttons, no watermark."
+    },
+    {
+      "file": "fut-letras-cover.png",
+      "transparent": false,
+      "mode": "generate",
+      "prompt": "Landscape 4:3 premium polished stylized 3D game cover illustration, no text labels or interface. Educational football stadium with lush vivid green grass, white three-dimensional football goal and net behind, clear blue sky with fluffy clouds, colorful grandstands. Foreground a glossy black and white soccer ball and three chunky toy letter blocks showing exactly A, E, I in red blue yellow, playful angles, easy to recognize, floating just above grass or standing on it. Soft warm sunlight, toy-like smooth bevels, dimensional contact shadows, inviting commercial-quality 3D children's videogame art. No logos, no title, no button, no other words, no watermark."
+    },
+    {
+      "file": "race-cover.png",
+      "transparent": false,
+      "mode": "generate",
+      "prompt": "Landscape 4:3 premium polished stylized 3D game cover illustration for an original educational racing game, no labels or interface. Cheerful glossy red toy racing car with blue windshield, yellow trim and a small sporty rear wing, three quarter front view, driving on a broad winding racetrack. Black and white checkered finish flag to left, colorful number-shaped track markers 1, 2, 3 at roadside. Blue sky and puffy clouds, green hills and colorful safety barriers. Original toy car design, no recognizable licensed characters, no logos. Soft sunny animated-feature lighting, rounded sculpted shapes, smooth materials, rich friendly colors. No game title, no button, no watermark."
+    },
+    {
+      "file": "colors-cover.png",
+      "transparent": false,
+      "mode": "generate",
+      "prompt": "Landscape 4:3 premium polished stylized 3D game cover illustration for an educational colors and shapes adventure. A friendly magical landscape under lavender blue sky with puffy clouds. In foreground four large glossy rounded toy shapes hovering above grassy pastel hills: golden yellow five-point star, coral red sphere, leaf-green triangular prism, bright blue rounded cube. Gentle colorful light rays, soft depth and shadows, rounded bushes, cheerful saturated balanced pink purple blue yellow colors. Commercial-quality children's animated videogame art, dimensional smooth bevels and delightful materials. No text, no logo, no interface, no buttons, no watermark."
+    }
+  ]
+}

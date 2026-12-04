@@ -1,0 +1,23 @@
+﻿import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {withBrowser} from './browser-session.mjs';
+import {speechStubSource,audioSpySource} from './race-audio-test-support.mjs';
+const model=await build({entryPoints:['src/games/corrida-numeros/interaction/race-start.ts'],bundle:true,write:false,platform:'node',format:'esm'});const {RaceStart}=await import('data:text/javascript;base64,'+Buffer.from(model.outputFiles[0].text).toString('base64'));
+for(const fps of [30,60,120,144]){const s=new RaceStart();let starts=0;for(let i=0;i<fps*5;i++)starts+=+s.update(1/fps);assert.equal(starts,1);assert.equal(s.running,true);assert.equal(s.label,'');}const frozen=new RaceStart();frozen.update(2,false);assert.equal(frozen.remaining,3);frozen.update(NaN);assert.equal(frozen.remaining,3);
+const finish=await build({entryPoints:['src/games/corrida-numeros/finish-presentation.ts'],bundle:true,write:false,format:'iife',globalName:'FinishTest'});
+await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:speechStubSource+audioSpySource+`window.launches=0;window.startCues=0;document.addEventListener('race-started',()=>launches++);document.addEventListener('race-audio-event',e=>{if(e.detail.kind==='start')startCues++;});`});
+ await send('Emulation.setDeviceMetricsOverride',{width:1200,height:820,deviceScaleFactor:.5,mobile:false});await send('Page.navigate',{url:origin+'/#corrida-numeros'});await waitFor('document.querySelector(".race-canvas")?.dataset.renderer==="three"');
+ await evaluate('window.dispatchEvent(new Event("blur"))');
+ assert.equal(await evaluate('document.querySelector(".race-canvas").dataset.racePhase'),'countdown');
+ await send('Input.dispatchKeyEvent',{type:'keyDown',code:'ArrowRight',key:'ArrowRight',windowsVirtualKeyCode:39});await new Promise(r=>setTimeout(r,250));assert.equal(await evaluate('+document.querySelector(".race-canvas").dataset.x'),0);assert.equal(await evaluate('+document.querySelector(".race-canvas").dataset.speed'),0);assert.equal(await evaluate('__audioContexts.length'),0);
+ await send('Input.dispatchKeyEvent',{type:'keyUp',code:'ArrowRight',key:'ArrowRight',windowsVirtualKeyCode:39});
+ await evaluate('document.querySelector("[data-audio-toggle]").click()');
+ await send('Runtime.evaluate',{expression:'document.querySelector("[data-audio-start]").click()',userGesture:true});
+ await waitFor('JSON.parse(document.querySelector(".race-page").dataset.audio).started');await evaluate('document.querySelector("[data-audio-close]").click()');await screenshot('corrida-largada.png');
+ await evaluate('window.dispatchEvent(new Event("focus"))');await waitFor('document.querySelector(".race-canvas").dataset.racePhase==="running"');await waitFor('startCues===1');assert.equal(await evaluate('launches'),1);assert.equal(await evaluate('__audioContexts.length'),1);
+ await waitFor('document.querySelector("[data-race-start]").hidden');assert.ok(await evaluate('+document.querySelector(".race-canvas").dataset.speed')>0);await new Promise(r=>setTimeout(r,350));assert.equal(await evaluate('launches'),1);assert.equal(await evaluate('startCues'),1);
+ for(const [width,height] of [[1440,900],[768,1024],[390,844],[360,740],[844,390]]){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:.5,mobile:width<800});await new Promise(r=>setTimeout(r,150));const s=await evaluate('(()=>{const c=document.querySelector(".race-canvas");return{bounds:JSON.parse(c.dataset.carBounds),calls:+c.dataset.calls,triangles:+c.dataset.triangles,fov:+c.dataset.cameraFov};})()');assert.ok(s.bounds.every(p=>Math.abs(p.x)<.95&&Math.abs(p.y)<.95));assert.ok(s.calls<150&&s.triangles<200000);assert.ok(s.fov>=45&&s.fov<=60);await screenshot('corrida-etapa09-'+width+'x'+height+'.png');}
+ await evaluate(finish.outputFiles[0].text);await evaluate('window.finishVisual=new FinishTest.FinishPresentation(document.querySelector("[data-race-finish]"))');assert.equal(await evaluate('finishVisual.show("preview-only")'),true);assert.equal(await evaluate('finishVisual.show("preview-only")'),false);await evaluate('finishVisual.update(1)');await screenshot('corrida-chegada-componente.png');await evaluate('finishVisual.update(3)');assert.equal(await evaluate('document.querySelector("[data-race-finish]").hidden'),true);assert.equal(await evaluate('launches'),1);await evaluate('finishVisual.dispose()');
+ assert.deepEqual(errors,[]);console.log('PASSOU: contagem por delta time, pausa, carro parado antes da largada, inicio unico e audio sincronizado, cinco telas, camera/orcamento grafico, chegada visual isolada sem progressao e console limpo.');
+});

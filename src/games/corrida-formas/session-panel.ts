@@ -1,0 +1,12 @@
+﻿export interface ShapesSessionActions {pause:()=>void;resume:(event:Event)=>void;restart:(event:Event)=>void}
+export class ShapesSessionPanel {
+ private readonly abort=new AbortController();private readonly button:HTMLButtonElement;private readonly overlay:HTMLElement;private readonly resume:HTMLButtonElement;private opened=false;
+ constructor(private readonly host:HTMLElement,actions:ShapesSessionActions){this.button=host.querySelector('[data-shapes-pause]')!;this.overlay=host.querySelector('[data-shapes-paused]')!;this.resume=host.querySelector('[data-shapes-resume]')!;const options={signal:this.abort.signal};this.button.disabled=true;this.overlay.hidden=true;
+  this.button.addEventListener('click',()=>actions.pause(),options);this.resume.addEventListener('click',event=>actions.resume(event),options);host.querySelector('[data-shapes-restart]')!.addEventListener('click',event=>actions.restart(event),options);
+  window.addEventListener('keydown',event=>{if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||(event.target instanceof HTMLElement&&event.target.isContentEditable))return;if((event.code==='KeyP'||event.key==='Escape')&&!this.button.disabled){event.preventDefault();event.stopImmediatePropagation();if(this.opened)actions.resume(event);else actions.pause();}},{...options,capture:true});
+  this.overlay.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const items=[...this.overlay.querySelectorAll<HTMLElement>('button:not(:disabled),a[href]')],first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}},options);
+ }
+ setStarted(started:boolean):void {this.button.disabled=!started;}
+ show(open:boolean,focus=false):void {const changed=this.opened!==open;this.opened=open;this.overlay.hidden=!open;this.host.classList.toggle('is-session-paused',open);this.button.setAttribute('aria-pressed',String(open));for(const selector of ['.shapes-controls','.shapes-audio']){const element=this.host.querySelector<HTMLElement>(selector);if(element)element.inert=open;}if(changed&&focus)(open?this.resume:this.button).focus({preventScroll:true});}
+ dispose():void {this.abort.abort();for(const selector of ['.shapes-controls','.shapes-audio']){const element=this.host.querySelector<HTMLElement>(selector);if(element)element.inert=false;}}
+}

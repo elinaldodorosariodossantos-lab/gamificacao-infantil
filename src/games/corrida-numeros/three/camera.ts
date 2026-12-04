@@ -1,0 +1,3 @@
+import { Box3, PerspectiveCamera, Vector3 } from 'three';
+export function frameCamera(camera:PerspectiveCamera,width:number,height:number,followX=0,speedRatio=0):void {const portrait=width/height<.8;camera.aspect=width/height;camera.fov=(portrait?58:45)+Math.max(0,Math.min(1,speedRatio))*2;camera.position.set(followX,portrait?6.7:4.8,portrait?14.4:11.7);camera.lookAt(followX,portrait?1.2:1.1,-12);camera.updateProjectionMatrix();}
+export function projectedBounds(camera:PerspectiveCamera,bounds:Box3):{x:number;y:number}[] {return [bounds.min.x,bounds.max.x].flatMap(x=>[bounds.min.y,bounds.max.y].flatMap(y=>[bounds.min.z,bounds.max.z].map(z=>{const p=new Vector3(x,y,z).project(camera);return{x:p.x,y:p.y};})));}
