@@ -180,3 +180,13 @@ A [seleção da Corrida das Formas conforme a referência](docs/corrida-formas-s
 A [Etapa 05 da Corrida das Formas](docs/corrida-formas-etapa-05.md) adiciona barreiras para pular, passagens para deslizar e bloqueios para desviar. Usa seis posições recicladas, colisão contínua e recuperação breve sem vidas ou fim de jogo. Validação: `npm run test:shapes:obstacles`.
 
 A [Etapa 06 da Corrida das Formas](docs/corrida-formas-etapa-06.md) adiciona cinco formas 3D coletáveis, distribuição com distância dos obstáculos, efeito de coleta e indicador com ícone e nome da última forma. Validação: `npm run test:shapes:collectibles`.
+
+## Acesso simultaneo em varios dispositivos
+
+Cada dispositivo executa sua propria partida. Progresso e preferencias ficam no navegador utilizado; nao existe sincronizacao de partidas entre aparelhos.
+
+- Site publicado: abra o mesmo endereco publico da Vercel em cada aparelho.
+- Na mesma rede Wi-Fi: execute `npm run dev` no computador e abra, no celular ou tablet, o endereco `Mesma rede Wi-Fi` impresso no terminal. Mantenha o computador e o servidor ligados.
+- `localhost` e `127.0.0.1` acessam apenas o proprio aparelho. Use o IP de rede do computador nos outros dispositivos.
+- Caso o Windows solicite acesso de rede ao Node.js, permita na rede privada usada para os testes. Algumas redes de visitantes isolam os aparelhos; nesse caso use o site publicado.
+- Para limitar a previa novamente ao computador, defina `HOST=127.0.0.1` antes de executar o servidor.
