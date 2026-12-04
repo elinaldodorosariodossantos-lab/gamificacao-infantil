@@ -1,6 +1,8 @@
 ﻿# Mundo de Jogos — Fut-Letras 3D
 
-Plataforma educativa estática em HTML, CSS e TypeScript/JavaScript. A biblioteca mostra Fut-Letras disponível e Corrida dos Números/Caça às Cores bloqueados. A barra de categorias foi removida conforme solicitado. Os quatro jogos futuros permanecem cadastrados, sem páginas fictícias. O Fut-Letras agora possui três níveis jogáveis com cobrança por arraste.
+Plataforma educacional interativa de gamificação infantil, desenvolvida para transformar a aprendizagem em uma experiência divertida e envolvente por meio de jogos, desafios e atividades educativas que estimulam o raciocínio lógico, a criatividade, a atenção e o desenvolvimento de habilidades cognitivas.
+
+Jogos disponíveis: Fut-Letras, Corrida dos Números e Corrida das Formas. Projeto em HTML, CSS, TypeScript e Three.js.
 
 ## Executar
 
