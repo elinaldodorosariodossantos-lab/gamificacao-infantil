@@ -1,3 +1,4 @@
+import {installFullscreen} from './fullscreen.js';
 import {ShapesCharacterSelection} from './games/corrida-formas/characters.js';
 import {characterMenuPage} from './games/corrida-formas/character-menu-page.js';
 import {shapesPage} from './games/corrida-formas/page.js';
@@ -13,6 +14,7 @@ import { futRoutes, futScreen, screenLevel } from './games/fut-letras/navigation
 import { LevelProgression } from './games/fut-letras/domain/progression.js';
 
 const app = document.querySelector('#app');
+installFullscreen(app);
 const modal = document.querySelector('#modal');
 let disposeScene = () => {};
 let routeGeneration = 0;

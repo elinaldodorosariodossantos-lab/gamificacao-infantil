@@ -56,3 +56,9 @@
  .race-page.race-level-game .race-heading{top:146px;left:12px;right:12px;transform:none;width:auto;max-width:none}.race-page.race-level-game .race-heading h1{font-size:clamp(1.25rem,5.8vw,1.9rem)}.race-page.race-level-game .race-heading p{font-size:.65rem;margin-bottom:4px}
 }
 @media(max-height:500px) and (min-width:500px){.race-page.race-level-game .race-heading{left:210px}}
+/* A match always fills the current viewport, including fullscreen and browser-bar changes. */
+html.is-playing,html.is-playing body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html.is-playing #app{width:100%;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden}
+html.is-playing #app>.fl-match,html.is-playing #app>.race-page,html.is-playing #app>.shapes-page{width:100%;height:100%;min-height:0;margin:0;padding:0}
+html:fullscreen{width:100%;height:100%;background:#071f3d}
+html:-webkit-full-screen{width:100%;height:100%;background:#071f3d}
