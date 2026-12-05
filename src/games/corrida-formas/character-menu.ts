@@ -8,7 +8,6 @@ export function mountCharacterMenu(host:HTMLElement,selection:ShapesCharacterSel
   button.addEventListener('click',()=>select(index),{signal:abort.signal});button.addEventListener('keydown',event=>{let next=index;if(event.key==='ArrowRight'||event.key==='ArrowDown')next++;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next--;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();select(next,true);},{signal:abort.signal});
   button.querySelector('img')!.addEventListener('error',()=>button.classList.add('is-art-fallback'),{signal:abort.signal});
  }
- for(const arrow of host.querySelectorAll<HTMLButtonElement>('[data-character-step]'))arrow.addEventListener('click',()=>select(shapesCharacters.findIndex(c=>c.id===selection.id)+Number(arrow.dataset.characterStep),true),{signal:abort.signal});
  host.querySelector('.shapes-menu-play')!.addEventListener('click',()=>selection.choose(selection.id),{signal:abort.signal});gallery.dataset.renderer='illustrated';gallery.dataset.previews='5';update();host.inert=false;gallery.inert=false;const play=host.querySelector<HTMLElement>('.shapes-menu-play')!;play.inert=false;play.setAttribute('aria-disabled','false');host.setAttribute('aria-busy','false');
  return()=>{if(disposed)return;disposed=true;abort.abort();gallery.dataset.disposed='true';};
 }

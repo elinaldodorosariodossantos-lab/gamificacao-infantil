@@ -119,3 +119,13 @@ html:-webkit-full-screen{width:100%;height:100%;background:#071f3d}
 .race-page .race-back.race-back-icon{display:grid;place-items:center;box-sizing:border-box;width:56px;height:56px;min-height:48px;padding:10px;border-radius:19px}
 .race-back-icon>svg{display:block;width:30px;height:30px}
 @media(max-width:680px),(max-height:500px){.race-page .race-back.race-back-icon{width:50px;height:50px;padding:9px;border-radius:17px}}
+/* Stable vector icons in the car selection, independent of device fonts. */
+.race-car-page .race-menu-back{display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1.1}
+.race-car-page .race-menu-back>svg{display:block;width:26px;height:26px;flex:0 0 26px;overflow:visible}
+.race-car-page .race-menu-play{gap:14px;align-items:center;line-height:1.1}
+.race-car-page .race-menu-play>svg{display:block;width:30px;height:30px;flex:0 0 30px;filter:drop-shadow(0 2px #126220)}
+.race-car-page .race-menu-play>span{font-size:inherit;font-style:inherit;filter:none}
+.race-car-page .race-car-selected{top:-20px;max-width:calc(100% - 12px);box-sizing:border-box;justify-content:center;gap:6px;padding:4px 9px;font-size:clamp(.7rem,1.3vw,1.05rem);line-height:1.2;transform:translateX(-50%);white-space:nowrap}
+.race-car-page .race-car-selected b{width:24px;height:24px;flex:0 0 24px}
+.race-car-page .race-car-selected svg{display:block;width:19px;height:19px}
+@media(max-width:620px){.race-car-page .race-car-selected{font-size:.7rem;padding:3px 6px;gap:4px}.race-car-page .race-car-selected b{width:20px;height:20px;flex-basis:20px}.race-car-page .race-menu-play>svg{width:26px;height:26px;flex-basis:26px}}
