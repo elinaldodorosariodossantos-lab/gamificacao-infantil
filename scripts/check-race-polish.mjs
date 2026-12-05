@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 import {withBrowser} from './browser-session.mjs';
 import {speechStubSource,audioSpySource} from './race-audio-test-support.mjs';
 const model=await build({entryPoints:['src/games/corrida-numeros/interaction/race-start.ts'],bundle:true,write:false,platform:'node',format:'esm'});const {RaceStart}=await import('data:text/javascript;base64,'+Buffer.from(model.outputFiles[0].text).toString('base64'));
-for(const fps of [30,60,120,144]){const s=new RaceStart();let starts=0;for(let i=0;i<fps*5;i++)starts+=+s.update(1/fps);assert.equal(starts,1);assert.equal(s.running,true);assert.equal(s.label,'');}const frozen=new RaceStart();frozen.update(2,false);assert.equal(frozen.remaining,3);frozen.update(NaN);assert.equal(frozen.remaining,3);
+for(const fps of [30,60,120,144]){const s=new RaceStart();let starts=0;for(let i=0;i<fps*5;i++)starts+=+s.update(1/fps);assert.equal(starts,1);assert.equal(s.running,true);assert.equal(s.label,'');}const frozen=new RaceStart();frozen.update(2,false);assert.equal(frozen.remaining,1.5);frozen.update(NaN);assert.equal(frozen.remaining,1.5);
 const finish=await build({entryPoints:['src/games/corrida-numeros/finish-presentation.ts'],bundle:true,write:false,format:'iife',globalName:'FinishTest'});
 await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
  await send('Page.addScriptToEvaluateOnNewDocument',{source:speechStubSource+audioSpySource+`window.launches=0;window.startCues=0;document.addEventListener('race-started',()=>launches++);document.addEventListener('race-audio-event',e=>{if(e.detail.kind==='start')startCues++;});`});

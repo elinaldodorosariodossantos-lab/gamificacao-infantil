@@ -1,10 +1,11 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {stadiumAdvertisingMaterial} from './advertising-material.js';
 import { BoxGeometry, CanvasTexture, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { box, mesh, rod, surface } from './primitives.js';
 import { advertising } from '../advertising.js';
 
 export interface StadiumModel { readonly root: Group; readonly flags: readonly Group[] }
-export function createStadium(onAssetsReady:()=>void=()=>{}): StadiumModel {
+export function createStadium(onAssetsReady:()=>void=()=>{},maxAnisotropy=4): StadiumModel {
   const root = new Group();root.name = 'stadium';
   const structure = surface('#516c8b'), pale = surface('#d6dfdf'), roof = surface('#594584'), edge = surface('#7860ae');
   const flags: Group[] = [];
@@ -69,10 +70,13 @@ export function createStadium(onAssetsReady:()=>void=()=>{}): StadiumModel {
     rod(flag, [0, -5, 0], [0, 2, 0], .055, pale);
     const cloth = box(flag, [2, .9, .045], [1, 1.4, 0], surface(sign < 0 ? '#a68bd3' : '#f2c65d'));cloth.name = 'flag-cloth';flags.push(flag);
   }
-  const adBacking=surface('#102b3d'),adImages=advertising.images.map(url=>stadiumAdvertisingMaterial(url,onAssetsReady)),adGeometry=new PlaneGeometry(4.32,1.08);
+  const adBacking=surface('#19344e',.35),adEdge=surface('#c0d8e9',.28);adBacking.metalness=.35;adEdge.metalness=.6;
+  const adImages=advertising.images.map(url=>stadiumAdvertisingMaterial(url,onAssetsReady,maxAnisotropy)),adGeometry=new PlaneGeometry(4.32,1.26),frameGeometry=new RoundedBoxGeometry(4.48,1.42,.36,1,.055),backGeometry=new RoundedBoxGeometry(4.37,1.31,.10,1,.025);
   for(let i=0;i<12;i++){
-    box(root,[4.4,1.1,.25],[-25.5+i*4.6,.7,-30.5],adBacking);
-    const board=mesh(root,adGeometry,adImages[i%adImages.length],[-25.5+i*4.6,.7,-30.36],'advertising-image');board.userData.logo=advertising.images[i%adImages.length];
+    const x=-25.5+i*4.6;
+    mesh(root,frameGeometry,adEdge,[x,.85,-30.5],'advertising-metal-frame');
+    mesh(root,backGeometry,adBacking,[x,.85,-30.29],'advertising-raised-panel');
+    const board=mesh(root,adGeometry,adImages[i%adImages.length],[x,.85,-30.23],'advertising-image');board.userData.logo=advertising.images[i%adImages.length];
   }
   const canvas = document.createElement('canvas');canvas.width = 1024;canvas.height = 128;
   const ctx = canvas.getContext('2d');

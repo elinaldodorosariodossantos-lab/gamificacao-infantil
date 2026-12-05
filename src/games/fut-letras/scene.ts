@@ -85,7 +85,7 @@ export function mountScene(canvas: HTMLCanvasElement, options:SceneOptions = {})
     const goal = createGoal();scene.add(goal);
     const keeper = createGoalkeeper();scene.add(keeper.root);
     const ball = createBall();scene.add(ball);
-    const stadium = createStadium(resume);scene.add(stadium.root);
+    const stadium = createStadium(resume,renderer.capabilities.getMaxAnisotropy());scene.add(stadium.root);
     let character: FootballCharacter | undefined, targets: VowelTargetsModel | undefined;
     if (mode === 'match') {
       ball.position.set(...penaltySetup.ball);keeper.root.position.set(...penaltySetup.goalkeeper);

@@ -20,7 +20,7 @@ export class AudioController {
   private voices: SpeechSynthesisVoice[] = [];
   constructor(private readonly status: (available: boolean) => void,private readonly preferences:AudioPreferences={muted:false},private readonly canReact:()=>boolean=()=>false) {
     this.celebration.preload='auto';this.defeat.preload='auto';
-    for(const vowel of ['A','E','I','O','U']){const clip=new Audio('./assets/fut-letras/som/vogais/'+vowel.toLowerCase()+'.wav');clip.preload='auto';this.vowelClips.set(vowel,clip);}
+    for(const vowel of ['A','E','I','O','U']){const clip=new Audio('./assets/fut-letras/som/vogais/'+vowel.toLowerCase()+'.wav?v=daniel-2');clip.preload='auto';this.vowelClips.set(vowel,clip);}
     if ('speechSynthesis' in window) {
       this.voices = speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged', this.refreshVoices);
     }
@@ -48,9 +48,10 @@ export class AudioController {
     if(this.disposed||this.muted||!('speechSynthesis' in window)){this.status(false);return;}
     // Accents distinguish vowel sounds from the conjunction E and article O in Portuguese.
     const sounds:Record<string,string>={A:'á',E:'é',I:'i',O:'ó',U:'u'};text=text.replace(/^Acerte a vogal ([AEIOU])!$/i,(_,vowel:string)=>'Acerte a vogal: '+sounds[vowel.toUpperCase()]+'!');
-    const utterance = new SpeechSynthesisUtterance(text);utterance.lang = 'pt-BR';utterance.rate = delivery.rate ?? .88;utterance.pitch = delivery.pitch ?? 1;
+    const utterance = new SpeechSynthesisUtterance(text);utterance.lang = 'pt-BR';utterance.rate = delivery.rate ?? .94;utterance.pitch = delivery.pitch ?? 1;
     this.voices=speechSynthesis.getVoices();
-    const voice = this.voices.find(v => /^pt[-_]BR$/i.test(v.lang)) ?? this.voices.find(v => /^pt/i.test(v.lang));
+    const brazilian=this.voices.filter(v=>/^pt[-_]BR$/i.test(v.lang));
+    const voice=brazilian.find(v=>/natural|neural/i.test(v.name))??brazilian.find(v=>/daniel/i.test(v.name))??brazilian[0]??this.voices.find(v=>/^pt/i.test(v.lang));
     if (voice) { try { utterance.voice = voice; } catch { /* Voz indisponível: usa a seleção nativa por idioma. */ } }
     utterance.onstart = () => {if(this.utterance===utterance){this.talking=true;this.status(true);}};
     utterance.onend = () => {if(this.utterance===utterance){this.talking=false;this.utterance=null;}};

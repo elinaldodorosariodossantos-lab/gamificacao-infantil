@@ -59,7 +59,7 @@ export class AudioManager {
     void this.loadSound('correct','./assets/corrida-numeros/audio/correct.mpeg');void this.loadSound('wrong','./assets/corrida-numeros/audio/wrong.mpeg');void this.loadSound('background','./assets/corrida-numeros/audio/background.mpeg');
    }
    this.cancelSuspend();await this.context.resume();if(this.disposed)return;
-   this.failed=false;this.status='Áudio pronto.';this.applyVolumes();
+   this.failed=false;this.status='Áudio pronto.';this.applyVolumes();this.ensureMusic();
    if(!this.preferences.muted&&this.running){
     if(!this.startedCue){this.cue('start');this.startedCue=true;}
    }else this.pauseGraph();

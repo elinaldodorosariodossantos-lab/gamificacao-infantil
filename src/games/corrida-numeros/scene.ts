@@ -45,7 +45,7 @@ export function mountRace(canvas: HTMLCanvasElement,audioPreferences?:RaceAudioP
   const finishLine=new FinishLineView();const carBounds=new Box3();let canvasWidth=0,canvasHeight=0;
   let renderer: WebGLRenderer | undefined, observer: ResizeObserver | undefined, controls: RaceControls | undefined;
   let car: Group | undefined, rig: CarAnimationRig | undefined;
-  let disposeLight = () => {}, disposed = false, frame = 0, lastTime = 0, frames = 0;
+  let disposeLight = () => {}, disposed = false, frame = 0, lastTime:number|null = null, frames = 0;
   const host = canvas.parentElement!;host.classList.add('race-level-game');
   const startOverlay=host.querySelector<HTMLElement>('[data-race-start]');const startLabel=host.querySelector<HTMLElement>('[data-start-label]');let lastStartLabel='';
   const obstacleHud=new ObstacleHud(host);
@@ -96,9 +96,9 @@ export function mountRace(canvas: HTMLCanvasElement,audioPreferences?:RaceAudioP
   }
   function tick(time: number): void {
     frame = 0;if (disposed || document.hidden || manualPaused || !focused) return;
-    const dt = Math.max(0, Math.min(.1, (time - lastTime) / 1000));lastTime = time;
-    const launched=start.update(dt,focused);if(launched){speed.speed=levelSpeed/3.6;speed.setActive(true);audio.beginRace();document.dispatchEvent(new CustomEvent('race-started'));}
-    if(lastStartLabel!==start.label){lastStartLabel=start.label;if(startLabel)startLabel.textContent=lastStartLabel;if(startOverlay)startOverlay.hidden=!lastStartLabel;host.classList.toggle('is-counting',!start.running);}
+    const elapsed=lastTime===null?0:Math.max(0,(time-lastTime)/1000),dt=Math.min(.1,elapsed);lastTime=time;
+    const launched=start.update(elapsed,focused);if(launched){speed.speed=levelSpeed/3.6;speed.setActive(true);audio.beginRace();document.dispatchEvent(new CustomEvent('race-started'));}
+    if(lastStartLabel!==start.label){lastStartLabel=start.label;const caption=startOverlay?.querySelector('span');if(caption)caption.textContent='Prepare-se!';if(startLabel)startLabel.textContent=lastStartLabel;if(startOverlay)startOverlay.hidden=!lastStartLabel;host.classList.toggle('is-counting',!start.running);}
     if(!start.running){render();frame=requestAnimationFrame(tick);return;}
     if(challenge.status!=='playing'){endedTime=Math.max(0,endedTime-dt);const coast=challenge.status==='won'?finishLine.update(dt):0;if(coast>0){scroll?.update(coast);wheelPhase=(wheelPhase-coast/lateralMotion.wheelRadius)%(Math.PI*2);if(rig)for(const wheel of rig.wheels)wheel.rotation.x=movement.wheelAngle+wheelPhase;}speed.speed=dt>0?coast/dt:0;challengeHud.update(dt);impact?.update(dt,movement.x);collectionEffect?.update(dt);render();if(endedTime>0)frame=requestAnimationFrame(tick);return;}
     visualSpeed+=(Math.min(1,speed.speed/(100/3.6))-visualSpeed)*(1-Math.exp(-dt*2));host.classList.toggle('is-top-speed',speed.speed>=(levelSpeed-.5)/3.6);host.style.setProperty('--race-rush',String(Math.max(0,(visualSpeed-.55)*.22)));
@@ -131,7 +131,7 @@ export function mountRace(canvas: HTMLCanvasElement,audioPreferences?:RaceAudioP
     if (challenge.status!=='playing' || speed.active || challenge.remaining>0 || collectionHud.active || (collectionEffect?.remaining??0)>0 || obstacleHud.active || (impact?.remaining??0)>0 || speed.speed>0 || movement.canMove(direction) || movement.settling) frame = requestAnimationFrame(tick);
   }
   function wake(): void {
-    if (!disposed && !document.hidden && focused && !manualPaused && !frame) { lastTime = performance.now();frame = requestAnimationFrame(tick); }
+    if (!disposed && !document.hidden && focused && !manualPaused && !frame) { lastTime = null;frame = requestAnimationFrame(tick); }
   }
   function setPaused(paused:boolean):void {if(disposed||challenge.status!=='playing')return;manualPaused=paused;controls?.setEnabled(!paused&&focused&&!document.hidden);speed.setActive(!paused&&focused&&!document.hidden&&start.running);audio.setRunning(!paused&&focused&&!document.hidden&&start.running);pausePanel.show(paused);if(paused){cancelAnimationFrame(frame);frame=0;render();audioPanel.diagnostics();}else wake();}
   function blur():void {focused=false;controls?.setEnabled(false);speed.setActive(false);audio.setRunning(false);cancelAnimationFrame(frame);frame=0;render();}

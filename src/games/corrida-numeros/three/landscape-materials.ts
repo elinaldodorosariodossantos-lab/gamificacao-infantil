@@ -5,7 +5,7 @@ export function landscapeGrass():MeshStandardMaterial{
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d')!,random=noise(8719);
  ctx.fillStyle='#4d8b1b';ctx.fillRect(0,0,512,512);
  // Wrapped marks keep the tile seamless, including its bump detail.
- for(let i=0;i<23000;i++){const x=random()*512,y=random()*512,length=1+random()*6;ctx.strokeStyle=['#6ba331','#39761a','#83af35','#548d23'][i%4];ctx.lineWidth=.5+random()*.6;for(const ox of [-512,0,512])for(const oy of [-512,0,512]){ctx.beginPath();ctx.moveTo(x+ox,y+oy);ctx.lineTo(x+ox+length*.35,y+oy-length);ctx.stroke();}}
+ for(let i=0;i<23000;i++){const x=random()*512,y=random()*512,length=1+random()*6;ctx.strokeStyle=['#6ba331','#39761a','#83af35','#548d23'][i%4];ctx.lineWidth=.5+random()*.6;for(const ox of [0,...(x<length+2?[512]:x>510-length?[-512]:[])])for(const oy of [0,...(y<length+2?[512]:y>510?[-512]:[])]){ctx.beginPath();ctx.moveTo(x+ox,y+oy);ctx.lineTo(x+ox+length*.35,y+oy-length);ctx.stroke();}}
  const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.wrapS=map.wrapT=RepeatWrapping;map.repeat.set(100,100);map.anisotropy=4;
  const bump=new CanvasTexture(canvas);bump.wrapS=bump.wrapT=RepeatWrapping;bump.repeat.copy(map.repeat);
  return new MeshStandardMaterial({map,bumpMap:bump,bumpScale:.035,color:'#ffffff',roughness:.96});

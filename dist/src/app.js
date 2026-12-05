@@ -19,6 +19,8 @@ const modal = document.querySelector('#modal');
 let disposeScene = () => {};
 let routeGeneration = 0;
 let shapesStartRequested=false;
+let raceScenePromise=null;
+function loadRaceScene(){return raceScenePromise??=(import('./games/corrida-numeros/scene.js').catch(error=>{raceScenePromise=null;throw error;}));}
 let progressStorage = null;
 try { progressStorage = window.localStorage; } catch { /* Progresso permanece em memória se o armazenamento estiver bloqueado. */ }
 const progression = new LevelProgression(progressStorage);
@@ -60,8 +62,8 @@ function renderRoute(focus = false) {
     if(focus){window.scrollTo(0,0);app.querySelector('main')?.focus({preventScroll:true});}
     return;
   }
-  if (location.hash === '#corrida-numeros') {document.body.dataset.screen='corrida-numeros';app.innerHTML=raceCarPage();import('./games/corrida-numeros/garage.js').then(({mountGarage})=>{if(generation===routeGeneration)disposeScene=mountGarage(app.querySelector('main'),carSelection);});if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
-  if(location.hash==='#corrida-numeros/niveis'){document.body.dataset.screen='corrida-numeros';app.innerHTML=raceLevelsPage(raceProgress,carSelection.hex);if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
+  if (location.hash === '#corrida-numeros') {void loadRaceScene().catch(()=>{});document.body.dataset.screen='corrida-numeros';app.innerHTML=raceCarPage();import('./games/corrida-numeros/garage.js').then(({mountGarage})=>{if(generation===routeGeneration)disposeScene=mountGarage(app.querySelector('main'),carSelection);});if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
+  if(location.hash==='#corrida-numeros/niveis'){void loadRaceScene().catch(()=>{});document.body.dataset.screen='corrida-numeros';app.innerHTML=raceLevelsPage(raceProgress,carSelection.hex);if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
   if(location.hash==='#corrida-formas/personagens'){
     document.body.dataset.screen='corrida-formas-personagens';document.title='Escolha seu personagem!';app.innerHTML=characterMenuPage(shapesSelection);
     import('./games/corrida-formas/character-menu.js').then(({mountCharacterMenu})=>{if(generation===routeGeneration)disposeScene=mountCharacterMenu(app.querySelector('main'),shapesSelection);}).catch(()=>{if(generation===routeGeneration)app.querySelector('.shapes-character-gallery')?.classList.add('is-fallback');});
@@ -79,7 +81,7 @@ function renderRoute(focus = false) {
     document.body.dataset.screen='corrida-numeros';
     document.title='Corrida dos Números — '+brand.name;
     app.innerHTML=racePage();
-    import('./games/corrida-numeros/scene.js').then(({mountRace})=>{if(generation===routeGeneration)disposeScene=mountRace(app.querySelector('.race-canvas'),raceAudioPreferences,{level,carColor:carSelection.hex,onWin:()=>raceProgress.complete(level),restart:()=>renderRoute(true)});}).catch(()=>{if(generation===routeGeneration)app.querySelector('.race-error').hidden=false;});
+    loadRaceScene().then(({mountRace})=>{if(generation===routeGeneration)disposeScene=mountRace(app.querySelector('.race-canvas'),raceAudioPreferences,{level,carColor:carSelection.hex,onWin:()=>raceProgress.complete(level),restart:()=>renderRoute(true)});}).catch(()=>{if(generation===routeGeneration)app.querySelector('.race-error').hidden=false;});
     if(focus){window.scrollTo(0,0);app.querySelector('main')?.focus({preventScroll:true});}
     return;
   }

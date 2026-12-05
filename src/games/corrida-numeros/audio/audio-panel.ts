@@ -17,7 +17,7 @@ export class AudioPanel {
   this.panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();this.setOpen(false);}},options);
   audio.onChange=()=>this.render();this.render();
   let unlocking=false;const unlock=()=>{if(unlocking||audio.preferences.muted)return;const d=audio.diagnostics;if(d.started&&!d.failed&&d.context==='running')return;unlocking=true;void audio.start(snapshot()).finally(()=>{unlocking=false;this.render();});};
-  const gesture=(event:Event)=>{if(event.isTrusted)unlock();};host.addEventListener('pointerdown',gesture,{capture:true,signal:this.abort.signal});host.addEventListener('click',gesture,{capture:true,signal:this.abort.signal});window.addEventListener('keydown',gesture,{capture:true,signal:this.abort.signal});
+  const gesture=(event:Event)=>{if(!event.isTrusted)return;if(event.type==='pointerdown'&&event instanceof PointerEvent&&event.pointerType!=='mouse')return;unlock();};host.addEventListener('pointerdown',gesture,{capture:true,signal:this.abort.signal});host.addEventListener('pointerup',gesture,{capture:true,signal:this.abort.signal});host.addEventListener('click',gesture,{capture:true,signal:this.abort.signal});window.addEventListener('keydown',gesture,{capture:true,signal:this.abort.signal});
   if(navigator.userActivation?.hasBeenActive)unlock();
  }
  private setOpen(open:boolean):void{this.panel.hidden=!open;this.host.classList.toggle('audio-settings-open',open);this.toggle.setAttribute('aria-expanded',String(open));this.renderToggle();if(!open)this.toggle.focus({preventScroll:true});}
