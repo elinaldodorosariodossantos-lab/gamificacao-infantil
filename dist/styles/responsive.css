@@ -115,3 +115,7 @@ html:-webkit-full-screen{width:100%;height:100%;background:#071f3d}
  .fl-page:not(.fl-match){grid-template-rows:60px minmax(0,1fr) 44px;row-gap:8px;grid-template-columns:minmax(125px,18%) minmax(0,1fr);column-gap:14px;padding:10px 16px}
  .fl-page:not(.fl-match) .fl-intro{width:min(550px,80%)}.fl-page:not(.fl-match) .fl-intro h1{height:100%}.fl-page:not(.fl-match) .fl-ribbon{display:none}.fl-page:not(.fl-match) .fl-level>a,.fl-page:not(.fl-match) .fl-level>button{gap:3px;padding:4px 8px 8px}.fl-page:not(.fl-match) .fl-level-label{min-height:26px;padding:3px;font-size:1rem}.fl-page:not(.fl-match) .fl-card-title{min-height:24px;font-size:.85rem}.fl-page:not(.fl-match) .fl-back{height:44px}.fl-page:not(.fl-match) .fl-unlock-note{font-size:.7rem}
 }
+/* Icon-only return control for the number-race match. */
+.race-page .race-back.race-back-icon{display:grid;place-items:center;box-sizing:border-box;width:56px;height:56px;min-height:48px;padding:10px;border-radius:19px}
+.race-back-icon>svg{display:block;width:30px;height:30px}
+@media(max-width:680px),(max-height:500px){.race-page .race-back.race-back-icon{width:50px;height:50px;padding:9px;border-radius:17px}}

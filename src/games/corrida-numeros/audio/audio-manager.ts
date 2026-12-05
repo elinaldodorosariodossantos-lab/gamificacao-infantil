@@ -1,6 +1,6 @@
 ﻿export type AudioChannel='music'|'engine'|'effects';
 export interface RaceAudioPreferences {muted:boolean;music:number;engine:number;effects:number}
-export const createAudioPreferences=():RaceAudioPreferences=>({muted:false,music:.25,engine:.25,effects:.55});
+export const createAudioPreferences=():RaceAudioPreferences=>({muted:false,music:.12,engine:.25,effects:.55});
 export interface AudioSnapshot {speed:number;target:number;index:number;running:boolean;phase?:'active'|'success'}
 type Voice={source:OscillatorNode|AudioBufferSourceNode;gain:GainNode;channel:'music'|'effects'};
 /** Owns one graph per mounted race, unlocked only after a user interaction. */

@@ -7,7 +7,7 @@ function billboard():MeshStandardMaterial {
  x.textAlign='center';x.lineJoin='round';x.font='900 88px Trebuchet MS';x.strokeStyle='#062963';x.lineWidth=14;x.strokeText('Corrida das',512,325);x.fillStyle='#fff';x.fillText('Corrida das',512,325);x.font='900 170px Trebuchet MS';x.strokeText('Formas',512,500);x.fillStyle='#ffe13e';x.fillText('Formas',512,500);
  const map=new CanvasTexture(c);map.colorSpace=SRGBColorSpace;return new MeshStandardMaterial({map,roughness:.55,emissive:'#2276ab',emissiveIntensity:.15});
 }
-export function createShapesScenery():Group {
+export function createShapesScenery(onReady:()=>void=()=>{}):Group {
  const root=new Group();root.name='colorful-city';const grass=paint('#8bda18'),leaf=paint('#56b520'),lightLeaf=paint('#83d927'),deepLeaf=paint('#309930'),bark=paint('#845030'),navy=paint('#163e69'),blue=paint('#087be9',.35),white=paint('#fff9ed'),yellow=paint('#ffc922',.35),orange=paint('#ff9b25'),pink=paint('#df75bc'),purple=paint('#8954c8'),cyan=paint('#40bef2'),glass=paint('#2089c1',.32),cream=paint('#ffe2a3'),stone=paint('#c3b4bd');
  box(root,[400,.2,240],[0,-.3,-111],grass,.01);
  for(const side of [-1,1]){
@@ -45,5 +45,5 @@ export function createShapesScenery():Group {
  const signX=-10.3,signZ=-8;for(const dx of [-2.3,2.3])box(root,[.25,2.6,.28],[signX+dx,1.3,signZ],navy,.03);box(root,[7.8,4.85,.35],[signX,4.65,signZ],navy,.2);box(root,[7.35,4.4,.08],[signX,4.65,signZ+.21],billboard(),.06);
  for(let i=0;i<13;i++){const z=-35-i*15;for(let j=0;j<3;j++){const cloud=part(root,new SphereGeometry(2.1,12,8),white,[(i%2?-1:1)*(18+i*2)+j*2.2,18+(i%3)*3,z]);cloud.scale.y=.7;}}
  for(const [x,y,z,r]of [[-22,24,-55,3.4],[21,29,-110,3]]){for(let panel=0;panel<8;panel++){const balloon=part(root,new SphereGeometry(r,12,12,panel*Math.PI/4,Math.PI/4),[yellow,orange,cyan,pink][panel%4],[x,y,z]);balloon.scale.y=1.35;}box(root,[1.2,.7,1.2],[x,y-r*1.65,z],bark,.1);for(const side of [-1,1])box(root,[.04,1.25,.04],[x+side*.5,y-r*1.42,z],navy,.01);}
- addShapesSponsorBoards(root);batch(root);return root;
+ addShapesSponsorBoards(root,onReady);batch(root);return root;
 }

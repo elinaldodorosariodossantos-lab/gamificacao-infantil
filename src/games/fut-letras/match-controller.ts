@@ -46,8 +46,7 @@ export class MatchController {
     const host = options.canvas.closest<HTMLElement>('.fl-match')!;
     this.hud = new MatchHud(host, {
       pause:()=>this.pause(),resume:()=>this.resume(),restart:()=>this.restart(),
-      repeat:()=>{this.audio.muted=false;this.audio.unlock();this.audio.speak(this.mission());this.render();},
-      mute:()=>{this.audio.toggle();this.render();},
+      mute:()=>{this.audio.toggle();if(!this.audio.muted&&!this.game.state.paused&&['ready','aiming'].includes(this.game.state.phase))this.audio.speak(this.mission());this.render();},
     });
     this.audio = new AudioController(available=>this.hud.audioStatus(available),options.audioPreferences,()=>!this.disposed&&!this.game.state.paused&&['flying','feedback'].includes(this.game.state.phase));
     this.effects = new MatchEffects(options.goal.getObjectByName('goal-net') as LineSegments | undefined,options.stadium);

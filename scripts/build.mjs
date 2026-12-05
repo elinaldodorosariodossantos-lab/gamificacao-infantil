@@ -35,4 +35,4 @@ await mkdir('dist/assets/licenses', { recursive: true });
 await copyFile('node_modules/three/LICENSE', 'dist/assets/licenses/three-MIT.txt');
 console.log('Mundo de Jogos: biblioteca e Fut-Letras compilados; Three.js empacotado localmente.');
 
-await build({entryPoints:['page','scene','characters','character-menu-page','character-menu'].map(name=>'src/games/corrida-formas/'+name+'.ts'),outdir:'dist/src/games/corrida-formas',bundle:true,splitting:true,format:'esm',target:'es2022',minify:true,legalComments:'eof'});
+await build({entryPoints:['page','scene','target','characters','character-menu-page','character-menu'].map(name=>'src/games/corrida-formas/'+name+'.ts'),outdir:'dist/src/games/corrida-formas',bundle:true,splitting:true,format:'esm',target:'es2022',minify:true,legalComments:'eof'});

@@ -9,8 +9,8 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
   await ready();
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.target'),'A');
   assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/a.wav'));
-  await evaluate('document.querySelector("[data-match-action=repeat]").click()');assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/a.wav'));
-  await evaluate('document.querySelector("[data-match-action=pause]").click()');
+  await evaluate('document.querySelector("[data-match-action=mute]").click()');assert.equal(await evaluate('document.querySelector("[data-match-action=mute]").getAttribute("aria-pressed")'),'true');await evaluate('document.querySelector("[data-match-action=mute]").click()');assert.ok((await evaluate('window.__prompts.at(-1)')).endsWith('/a.wav'));
+  await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
   assert.equal(await evaluate('document.querySelector(".fl-pause-dialog").open'),true);
   await evaluate('document.querySelector("[data-match-action=resume]").click()');
   assert.equal(await evaluate('document.querySelector(".fl-pause-dialog").open'),false);
@@ -27,7 +27,7 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
     if(duplicate){await send('Input.dispatchMouseEvent',{type:'mousePressed',...from,button:'left',buttons:1,clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...from,button:'left',buttons:0,clickCount:1});}
     if(duplicate){
       await waitFor(`document.querySelector('.fl-match').dataset.phase==='flying'`);
-      await evaluate('document.querySelector("[data-match-action=pause]").click()');
+      await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
       const frozen=await evaluate('window.__shots.length');await new Promise(resolve=>setTimeout(resolve,600));
       assert.equal(await evaluate('window.__shots.length'),frozen,'Pausa deve interromper a física.');
       assert.equal(await evaluate('document.querySelector(".fl-match").dataset.phase'),'flying');
@@ -47,11 +47,11 @@ await withBrowser(async({send,evaluate,waitFor,screenshot,origin,errors})=>{
   for(const wrong of await evaluate("window.__ready.at(-1).targets.filter(t=>t.vowel!=='A').map(t=>t.vowel)")){
     const events=await drag(wrong);assert.equal(events.at(-1).type,'saved',`A vogal incorreta ${wrong} deve provocar defesa, inclusive em cobranças baixas.`);
     assert.ok(events.some(event=>event.type==='target-hit'&&event.vowel===wrong));await ready();
-    await evaluate('document.querySelector("[data-match-action=pause]").click()');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
   }
   const missed=await drag('MISS');assert.equal(missed.at(-1).type,'miss');
   await ready();assert.equal(await evaluate('document.querySelector(".fl-match").dataset.score'),'0');
-  await evaluate('document.querySelector("[data-match-action=pause]").click()');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
+  await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');await evaluate('document.querySelector("[data-match-action=restart]").click()');await ready();
   assert.equal(await evaluate('document.querySelector(".fl-match").dataset.attempts'),'3');
   for(let error=0;error<3;error++){
     const wrong=await evaluate("window.__ready.at(-1).targets.find(t=>t.vowel!=='A').vowel");const events=await drag(wrong,false,error===0);console.log(`Defesa confirmada: ${wrong}; ${events.at(-1).attempts} tentativas restantes.`);

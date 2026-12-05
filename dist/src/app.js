@@ -1,3 +1,4 @@
+import {ShapesTarget} from './games/corrida-formas/target.js';
 import {installFullscreen} from './fullscreen.js';
 import {ShapesCharacterSelection} from './games/corrida-formas/characters.js';
 import {characterMenuPage} from './games/corrida-formas/character-menu-page.js';
@@ -19,6 +20,8 @@ const modal = document.querySelector('#modal');
 let disposeScene = () => {};
 let routeGeneration = 0;
 let shapesStartRequested=false;
+let shapesScenePromise=null;
+function loadShapesScene(){return shapesScenePromise??=(import('./games/corrida-formas/scene.js').catch(error=>{shapesScenePromise=null;throw error;}));}
 let raceScenePromise=null;
 function loadRaceScene(){return raceScenePromise??=(import('./games/corrida-numeros/scene.js').catch(error=>{raceScenePromise=null;throw error;}));}
 let progressStorage = null;
@@ -27,7 +30,7 @@ const progression = new LevelProgression(progressStorage);
 const shapesSelection=new ShapesCharacterSelection(progressStorage);
 const raceProgress=new RaceProgress(progressStorage);const carSelection=new CarSelection(progressStorage);
 const audioPreferences = { muted: false };
-const raceAudioPreferences={muted:false,music:.25,engine:.25,effects:.55};
+const raceAudioPreferences={muted:false,music:.12,engine:.25,effects:.55};
 document.title = `${brand.name} — Um mundo de jogos`;
 document.body.dataset.screen = 'biblioteca';
 
@@ -64,15 +67,16 @@ function renderRoute(focus = false) {
   }
   if (location.hash === '#corrida-numeros') {void loadRaceScene().catch(()=>{});document.body.dataset.screen='corrida-numeros';app.innerHTML=raceCarPage();import('./games/corrida-numeros/garage.js').then(({mountGarage})=>{if(generation===routeGeneration)disposeScene=mountGarage(app.querySelector('main'),carSelection);});if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
   if(location.hash==='#corrida-numeros/niveis'){void loadRaceScene().catch(()=>{});document.body.dataset.screen='corrida-numeros';app.innerHTML=raceLevelsPage(raceProgress,carSelection.hex);if(focus)app.querySelector('main')?.focus({preventScroll:true});return;}
-  if(location.hash==='#corrida-formas/personagens'){
+  if(location.hash==='#corrida-formas/personagens'){void loadShapesScene().catch(()=>{});
     document.body.dataset.screen='corrida-formas-personagens';document.title='Escolha seu personagem!';app.innerHTML=characterMenuPage(shapesSelection);
     import('./games/corrida-formas/character-menu.js').then(({mountCharacterMenu})=>{if(generation===routeGeneration)disposeScene=mountCharacterMenu(app.querySelector('main'),shapesSelection);}).catch(()=>{if(generation===routeGeneration)app.querySelector('.shapes-character-gallery')?.classList.add('is-fallback');});
     if(focus){window.scrollTo(0,0);app.querySelector('main')?.focus({preventScroll:true});}return;
   }
   if(location.hash==='#corrida-formas'){
     const autoStart=shapesStartRequested;shapesStartRequested=false;
-    document.body.dataset.screen='corrida-formas';document.title='Corrida das Formas — '+brand.name;app.innerHTML=shapesPage();
-    import('./games/corrida-formas/scene.js').then(({mountShapes})=>{if(generation===routeGeneration)disposeScene=mountShapes(app.querySelector('.shapes-canvas'),shapesSelection.id,{autoStart});}).catch(()=>{if(generation===routeGeneration)app.querySelector('.shapes-error').hidden=false;});
+    document.body.dataset.screen='corrida-formas';document.title='Corrida das Formas — '+brand.name;const initialTarget=new ShapesTarget();app.innerHTML=shapesPage(initialTarget.target);
+    const shapesUnavailable=()=>{if(generation!==routeGeneration)return;app.querySelector('[data-shapes-start]').hidden=true;app.querySelector('.shapes-canvas').hidden=true;app.querySelector('.shapes-error').hidden=false;app.querySelectorAll('[inert]').forEach(element=>{element.inert=false;});};
+    loadShapesScene().then(({mountShapes})=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{if(generation!==routeGeneration)return;try{disposeScene=mountShapes(app.querySelector('.shapes-canvas'),shapesSelection.id,{autoStart,target:initialTarget});}catch{shapesUnavailable();}}));}).catch(shapesUnavailable);
     if(focus){window.scrollTo(0,0);app.querySelector('main')?.focus({preventScroll:true});}return;
   }
   const raceMatch=/^#corrida-numeros\/nivel-([123])$/.exec(location.hash);
